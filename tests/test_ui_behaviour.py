@@ -21,7 +21,8 @@ const X = ctx.__x;
 
 
 def run(body):
-    out = subprocess.run(["node", "-e", PRELUDE + body, "--", str(JS)], capture_output=True, text=True, check=True)
+    out = subprocess.run(["node", "-e", PRELUDE + body, "--", str(JS)], capture_output=True, text=True,
+                         encoding="utf-8", check=True)   # Node writes UTF-8; CI's Python 3.13 defaults to cp1252
     return json.loads(out.stdout)
 
 
