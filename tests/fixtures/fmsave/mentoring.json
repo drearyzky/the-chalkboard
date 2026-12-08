@@ -1,0 +1,38 @@
+[
+ {
+  "team_id": 1001350,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 0,
+  "group_number": 1,
+  "label": "Group 1",
+  "member_uids": [
+   13095234,
+   29009478,
+   null
+  ],
+  "member_names": [
+   "A",
+   "B",
+   null
+  ]
+ },
+ {
+  "team_id": 9,
+  "club_uid": 99,
+  "club_name": "Other",
+  "team_slot": 0,
+  "group_number": 1,
+  "label": "Group 1",
+  "member_uids": [
+   1,
+   2,
+   3
+  ],
+  "member_names": [
+   "X",
+   "Y",
+   "Z"
+  ]
+ }
+]

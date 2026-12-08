@@ -1,0 +1,145 @@
+name,job,area,our_estimate,observed_stars,attacking,defending,possession,tactical,technical,set_pieces,fitness,goalkeeping,authority,determination,motivating
+Ivo Hebden De La Yardley,goalkeeping_coach,Attacking_Tactical,3,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Attacking_Technical,2.5,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Defending_Tactical,3,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Defending_Technical,3,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Possession_Tactical,3.5,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Possession_Technical,3.5,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Set_Pieces,3.5,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Fitness,2.5,GK Coach only for GK assignment,5,6,12,6,5,15,5,20,16,17,18
+Ivo Hebden De La Yardley,goalkeeping_coach,Goalkeeping,5,5,5,6,12,6,5,15,5,20,16,17,18
+Elsworth,manager,Attacking_Tactical,3,3,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Attacking_Technical,3,3,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Defending_Tactical,3.5,3.5,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Defending_Technical,3.5,3.5,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Possession_Tactical,3,3,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Possession_Technical,3,3.5,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Set_Pieces,3,3,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Fitness,2.5,2.5,9,14,9,11,12,8,5,1,14,16,13
+Elsworth,manager,Goalkeeping,2,2,9,14,9,11,12,8,5,1,14,16,13
+Osric Brackley,goalkeeping_coach,Attacking_Tactical,3,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Attacking_Technical,3,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Defending_Tactical,3,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Defending_Technical,3,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Possession_Tactical,3.5,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Possession_Technical,3.5,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Set_Pieces,3.5,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Fitness,2.5,GK Coach only for GK assignment,6,8,12,10,12,12,6,15,15,12,15
+Osric Brackley,goalkeeping_coach,Goalkeeping,4,4,6,8,12,10,12,12,6,15,15,12,15
+Ronan Oldroyd,assistant_manager,Attacking_Tactical,3.5,3.5,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Attacking_Technical,3.5,3.5,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Defending_Tactical,3.5,3.5,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Defending_Technical,3.5,3.5,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Possession_Tactical,3.5,3.5,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Possession_Technical,3.5,3.5,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Set_Pieces,3.5,3,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Fitness,2.5,2.5,12,12,12,14,12,8,7,2,16,14,12
+Ronan Oldroyd,assistant_manager,Goalkeeping,2,2,12,12,12,14,12,8,7,2,16,14,12
+Ulric Farrow,coach,Attacking_Tactical,3,3,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Attacking_Technical,2.5,2.5,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Defending_Tactical,4,4,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Defending_Technical,3.5,3.5,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Possession_Tactical,4,4,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Possession_Technical,3.5,3,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Set_Pieces,3.5,3,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Fitness,2.5,2.5,6,15,15,15,8,8,5,1,15,16,12
+Ulric Farrow,coach,Goalkeeping,2,2,6,15,15,15,8,8,5,1,15,16,12
+Lorcan Kettering,coach,Attacking_Tactical,3.5,3.5,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Attacking_Technical,3.5,3.5,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Defending_Tactical,3.5,3.5,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Defending_Technical,3.5,3.5,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Possession_Tactical,3.5,4,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Possession_Technical,3.5,3.5,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Set_Pieces,3.5,3,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Fitness,2.5,2.5,12,12,12,15,12,8,6,1,15,16,11
+Lorcan Kettering,coach,Goalkeeping,2,2,12,12,12,15,12,8,6,1,15,16,11
+Mattis Shackleton,assistant_manager,Attacking_Tactical,3,3,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Attacking_Technical,3,3,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Defending_Tactical,3,3,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Defending_Technical,3,3,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Possession_Tactical,3,3,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Possession_Technical,3,3,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Set_Pieces,3,3,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Fitness,2,2,10,10,11,12,11,8,5,5,14,12,11
+Mattis Shackleton,assistant_manager,Goalkeeping,2,2,10,10,11,12,11,8,5,5,14,12,11
+Faro Eastwood,assistant_manager,Attacking_Tactical,3.5,3.5,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Attacking_Technical,3.5,3.5,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Defending_Tactical,3,3,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Defending_Technical,3,3,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Possession_Tactical,3,3,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Possession_Technical,3,3.5,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Set_Pieces,3,3,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Fitness,2.5,2.5,12,8,9,11,14,7,5,1,16,12,11
+Faro Eastwood,assistant_manager,Goalkeeping,1.5,1.5,12,8,9,11,14,7,5,1,16,12,11
+Elric Ashdown,goalkeeping_coach,Attacking_Tactical,2.5,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Attacking_Technical,2.5,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Defending_Tactical,3,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Defending_Technical,3,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Possession_Tactical,3,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Possession_Technical,3,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Set_Pieces,2.5,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Fitness,2,GK Coach only for GK assignment,7,9,10,9,11,5,5,12,12,14,11
+Elric Ashdown,goalkeeping_coach,Goalkeeping,3.5,3.5,7,9,10,9,11,5,5,12,12,14,11
+Goran Clegg,manager,Attacking_Tactical,3,3,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Attacking_Technical,3,3,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Defending_Tactical,3,3,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Defending_Technical,3,3,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Possession_Tactical,3,3,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Possession_Technical,3,3,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Set_Pieces,3,3,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Fitness,2,2,11,11,10,12,11,7,5,1,11,13,12
+Goran Clegg,manager,Goalkeeping,1.5,1.5,11,11,10,12,11,7,5,1,11,13,12
+Bram Ackroyd,coach,Attacking_Tactical,3,3,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Attacking_Technical,3,3,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Defending_Tactical,3,3,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Defending_Technical,3,3,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Possession_Tactical,3.5,3.5,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Possession_Technical,3.5,3.5,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Set_Pieces,3.5,3.5,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Fitness,3.5,3.5,11,11,13,14,12,12,14,2,12,12,11
+Bram Ackroyd,coach,Goalkeeping,1.5,1.5,11,11,13,14,12,12,14,2,12,12,11
+Bram Lumb,goalkeeping_coach,Attacking_Tactical,2.5,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Attacking_Technical,2.5,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Defending_Tactical,2.5,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Defending_Technical,2.5,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Possession_Tactical,2.5,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Possession_Technical,2.5,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Set_Pieces,2.5,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Fitness,2,GK Coach only for GK assignment,7,7,9,8,9,8,5,12,12,11,8
+Bram Lumb,goalkeeping_coach,Goalkeeping,3,3,7,7,9,8,9,8,5,12,12,11,8
+Emlyn Holloway,coach,Attacking_Tactical,3.5,3.5,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Attacking_Technical,3.5,3.5,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Defending_Tactical,3.5,3.5,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Defending_Technical,3.5,3.5,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Possession_Tactical,3.5,3.5,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Possession_Technical,3.5,3.5,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Set_Pieces,3.5,3,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Fitness,2.5,2.5,12,12,13,15,12,8,5,5,14,15,11
+Emlyn Holloway,coach,Goalkeeping,2.5,2.5,12,12,13,15,12,8,5,5,14,15,11
+Jory Ingleby,coach,Attacking_Tactical,3,3,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Attacking_Technical,2.5,2.5,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Defending_Tactical,3,3,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Defending_Technical,2.5,2.5,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Possession_Tactical,3,3,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Possession_Technical,3,3,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Set_Pieces,3,3,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Fitness,2.5,2.5,8,8,10,12,8,6,6,2,14,12,12
+Jory Ingleby,coach,Goalkeeping,2,2,8,8,10,12,8,6,6,2,14,12,12
+Hollis Dacre,coach,Attacking_Tactical,3,3,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Attacking_Technical,3,3,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Defending_Tactical,3.5,3.5,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Defending_Technical,3,3,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Possession_Tactical,3,3,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Possession_Technical,3,3,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Set_Pieces,3,3,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Fitness,2.5,2.5,8,12,10,12,10,8,6,2,16,10,10
+Hollis Dacre,coach,Goalkeeping,2,2,8,12,10,12,10,8,6,2,16,10,10
+Silas Fenwick,manager,Attacking_Tactical,,4,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Attacking_Technical,,4,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Defending_Tactical,,4,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Defending_Technical,,3.5,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Possession_Tactical,,4,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Possession_Technical,,3.5,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Set_Pieces,,3.5,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Fitness,,4,15,13,14,14,12,12,16,11,12,16,19
+Silas Fenwick,manager,Goalkeeping,,3.5,15,13,14,14,12,12,16,11,12,16,19

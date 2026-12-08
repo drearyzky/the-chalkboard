@@ -1,0 +1,11 @@
+.superpowers/
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+tests/fixtures/saves/
+*.db
+.build-venv/
+build/
+dist/
+exports/

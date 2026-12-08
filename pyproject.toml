@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fm27-backroom"
+version = "0.5.0"
+description = "A Windows desktop companion for Football Manager 27 that reads your save."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{name = "drearyzky"}]
+requires-python = ">=3.12"
+dependencies = ["fmsave>=0.16,<0.18", "pywebview>=5", "keyring>=25"]
+
+[project.urls]
+Source = "https://github.com/drearyzky/the-chalkboard"
+
+[project.scripts]
+fm27-backroom = "backroom.app:main"
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"backroom.db" = ["schema.sql"]
+"backroom.ui" = ["*.html", "*.css", "*.js"]
+"backroom.data" = ["*.json", "*.md"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

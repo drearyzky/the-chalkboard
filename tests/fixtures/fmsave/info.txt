@@ -1,0 +1,6 @@
+Game          FM27
+Build         27.1.0+2505117 (unverified build, partial coverage)
+Database      27.0.0+0
+In-game date  2026-07-06
+Save name     hidden (use --show-name)
+Sections      77

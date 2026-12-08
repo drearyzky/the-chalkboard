@@ -1,0 +1,178 @@
+[
+ {
+  "kind": "typed",
+  "player_uid": 1999533143,
+  "player_name": "Aled Umpleby",
+  "date": "2027-05-22",
+  "team_id": null,
+  "club_uid": null,
+  "club_name": null,
+  "team_slot": null,
+  "type_id": 89,
+  "type_name": "groin strain",
+  "cause": null,
+  "cause_code": null,
+  "severity": null,
+  "severity_code": null,
+  "unknown": {
+   "r0": 1,
+   "r11": 1,
+   "r12": 3,
+   "hi7_date": 33
+  }
+ },
+ {
+  "kind": "typed",
+  "player_uid": 1999538266,
+  "player_name": "Kester Yeadon",
+  "date": "2027-05-24",
+  "team_id": null,
+  "club_uid": null,
+  "club_name": null,
+  "team_slot": null,
+  "type_id": 5,
+  "type_name": "twisted ankle",
+  "cause": null,
+  "cause_code": null,
+  "severity": null,
+  "severity_code": null,
+  "unknown": {
+   "r0": 1,
+   "r11": 1,
+   "r12": 10,
+   "hi7_date": 64
+  }
+ },
+ {
+  "kind": "history",
+  "player_uid": 1999402952,
+  "player_name": "Jory Uttley",
+  "date": "2025-12-10",
+  "team_id": 1323,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 3,
+  "type_id": null,
+  "type_name": null,
+  "cause": "in_training",
+  "cause_code": 0,
+  "severity": "major",
+  "severity_code": 3,
+  "unknown": {
+   "r0": 1,
+   "r11": null,
+   "r12": null,
+   "hi7_date": 0
+  }
+ },
+ {
+  "kind": "history",
+  "player_uid": 1999555755,
+  "player_name": "Rasmus Jessop",
+  "date": "2026-03-31",
+  "team_id": 1323,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 3,
+  "type_id": null,
+  "type_name": null,
+  "cause": "in_training",
+  "cause_code": 0,
+  "severity": "major",
+  "severity_code": 3,
+  "unknown": {
+   "r0": 1,
+   "r11": null,
+   "r12": null,
+   "hi7_date": 0
+  }
+ },
+ {
+  "kind": "history",
+  "player_uid": 1999297511,
+  "player_name": "Jarek Grisedale",
+  "date": "2026-04-23",
+  "team_id": 1323,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 3,
+  "type_id": null,
+  "type_name": null,
+  "cause": "in_training",
+  "cause_code": 0,
+  "severity": "major",
+  "severity_code": 3,
+  "unknown": {
+   "r0": 1,
+   "r11": null,
+   "r12": null,
+   "hi7_date": 0
+  }
+ },
+ {
+  "kind": "history",
+  "player_uid": 1999233962,
+  "player_name": "Aled Vosper",
+  "date": "2026-05-04",
+  "team_id": 1323,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 3,
+  "type_id": null,
+  "type_name": null,
+  "cause": "in_training",
+  "cause_code": 0,
+  "severity": "major",
+  "severity_code": 3,
+  "unknown": {
+   "r0": 1,
+   "r11": null,
+   "r12": null,
+   "hi7_date": 0
+  }
+ },
+ {
+  "kind": "history",
+  "player_uid": 1999141738,
+  "player_name": "Underhill",
+  "date": "2026-05-17",
+  "team_id": 1001350,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 0,
+  "type_id": null,
+  "type_name": null,
+  "cause": "in_training",
+  "cause_code": 0,
+  "severity": "major",
+  "severity_code": 3,
+  "unknown": {
+   "r0": 1,
+   "r11": null,
+   "r12": null,
+   "hi7_date": 0
+  }
+ },
+ {
+  "kind": "history",
+  "player_uid": 38045882,
+  "player_name": "Nevin de Inchbald",
+  "date": "2026-07-01",
+  "team_id": 1001350,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 0,
+  "type_id": null,
+  "type_name": null,
+  "cause": "in_training",
+  "cause_code": 0,
+  "severity": "major",
+  "severity_code": 3,
+  "unknown": {
+   "r0": 1,
+   "r11": null,
+   "r12": null,
+   "hi7_date": 0
+  }
+ }
+]

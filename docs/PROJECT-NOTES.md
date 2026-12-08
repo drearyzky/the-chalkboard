@@ -1,0 +1,67 @@
+# Project notes
+
+Verified facts about the save data, the app's models and the decisions behind them. Update this file when one of
+them changes. Facts come from fmsave's exports and from in-game screens; where a value is an estimate, it says so.
+
+## Name and look
+- App "The Chalkboard: FM Companion"; Python package `backroom`; data folder `%LOCALAPPDATA%\The Chalkboard`.
+- AI tab "Bootroom". Theme: slate board, chalk pitch, players as magnets in club colours, yellow chalk = actions.
+- Installer: `packaging\build.ps1` → `dist\The-Chalkboard-Setup-<version>.exe` (per-user, no admin).
+
+## Rules
+- The API key never goes into settings.json, logs, JS-visible state, error text or screenshots.
+- The UI loads no remote assets. No game data is shipped (no Editor lists, nothing from FMRTE, mods or other tools).
+- Facts about FM come from in-game screens or tests, never guesses. "If people want to play fair they won't use this
+  app": hidden values are shown as they are, no fairness switch.
+
+## Save data (fmsave, pinned `>=0.16,<0.18`)
+- Export tables use hyphens: players, staff, player-season-stats, player-match-stats, team-match-stats, league-tables,
+  fixtures, competitions, clubs, training, mentoring, finances, board-requests, player-promises, transfer-offers,
+  loan-offers, competition-objectives, managed-clubs, tactics, selections, injuries.
+- `players --all` (jsonl) on a typical save: ~12,000 players, ~17 s, ~50 MB; the managed club is excluded by club uid.
+  `staff --all`: ~3,900 rows, ~7 s. `team-match-stats --all`: ~5 s, read at every load.
+- Saves hold no competition or nation names, only ids. `competitions` maps fmsave id → FM database id. Names come
+  from the user's own file (`database_id,name[,nation]`, fmsave's `--competition-names` format plus an optional
+  nation) or the few ids the app names itself (`COMPETITION_DB_IDS`).
+- League tables include cup league phases. A table is domestic when one club nation holds ≥80% of its teams
+  (`DOMESTIC_SHARE`, from the `clubs` export); a team's league is its biggest domestic table. Some leagues have no
+  database id at all; a few are recognised by save id + club count (`UNNUMBERED_LEAGUES`).
+- Nation names: from league votes (same club only, ≥3 votes, ≥80% majority) over `league_nations()`.
+- FM's in-game "ID" is fmsave `unique_id`, not `uid`. Players FM created during the save come out with name "?":
+  shown as "Unnamed player (FM ID …)"; the user can name them (kept per career).
+- Squad label comes from team names (`team_slot` is unstable). Tactics and selections exist only for teams the human
+  manages. `player-match-stats` `position_code` is a bit flag (1 GK, 4 DR, 8 DL, 16 DC, 128 DM, 2048 AMR, 4096 AML,
+  8192 AMC, 16384 ST). Team-match rows have no rating (mean player rating is used) and no score (from fixtures).
+- Training `coach_assignments` `categories_code` = flag index: 0 Fitness, 1 Goalkeeping, 2 Defending Tactical,
+  3 Defending Technical, 4 Possession Tactical, 5 Possession Technical, 6 Attacking Tactical, 7 Attacking Technical,
+  8 Set Pieces.
+- `TransferInstallmentFee.fee` is the total across its instalments. The save keeps money in pounds; FM27's € display
+  rate measured ≈1.166.
+- Promise code 17 = "Agreed rest": FM's text caps appearances at 60% of the club's matches in the promise period, so
+  only matches from `made_on` to the deadline count.
+- Career = the human manager's uid (staff `is_human_manager`); growth history never mixes careers.
+
+## Models (estimates)
+- Role stars: role_score = (8·Σkey + 1·Σpref)/(8·n_key + n_pref); position ability = weighted mean with CA weights
+  measured from save data (`tools/measure_ca_weights.py`, R² ≥ 0.98 per position); familiarity factor
+  1 − 0.005·(20−fam)²; stars only at familiarity ≥ 10; cut-offs fitted to in-game role screens.
+- Coaching: a coach assigned to two categories shows about 1 star less in each (one in-game observation). Workload:
+  main coach 0–1 categories Heavy, 2 Average, 3 Light; GK/set-piece coaches 1 Average, 2 Light.
+- Projection (Squad planning): own growth from two loads ≥180 days apart (±20/yr), else an age curve (≤18 +12,
+  19–20 +9, 21–22 +6, 23–24 +3, 25–29 0, 30–31 −3, 32–33 −6, 34+ −9), capped at PA.
+- Stalled youngsters: age ≤ 23 with growth under the age cut-off (≤18 +6/yr, 19–20 +5, 21–22 +3, 23 +2) and a cause
+  (determination, work rate, professionalism, pressure < 10; ambition < 7; < 25% of first-team minutes).
+- League level = mean CA of regulars (900+ league minutes), needs ≥40 regulars.
+- Comparisons: percentiles within a position group (GK/DEF/MID/ATT) with ≥900 league minutes; the player needs ≥450;
+  a percentile needs ≥20 players.
+
+## AI
+- Context cap 12,000 chars; briefing slice 3,000 (6,000 when pinned); history messages cut to 1,200 chars; a 413
+  answer shrinks the request and retries once.
+- `src/backroom/data/fm27_handbook.md`: FM27 facts in the project's own words (sections with keywords; ≤2,500 chars
+  per request). No older-FM lore.
+- Custom provider URLs: `http://` only for this PC or a private network, else `https://`.
+
+## Open
+- Tactic role decoding beyond fmsave's labels, club colours and national-team tactics are blocked on fmsave.
+- Role stars are not yet re-measured against FM's own stars since the switch to measured CA weights.

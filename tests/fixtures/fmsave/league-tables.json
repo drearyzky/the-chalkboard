@@ -1,0 +1,40 @@
+[
+ {
+  "competition_id": 51,
+  "competition_name": null,
+  "club_count": 2,
+  "rows": [
+   {
+    "position": 1,
+    "team_id": 1001350,
+    "club_uid": 1001711,
+    "club_short_name": "Northbridge",
+    "team_slot": 0,
+    "played": 20
+   },
+   {
+    "position": 2,
+    "team_id": 1001338,
+    "club_uid": 1001689,
+    "club_short_name": "Caldmoor Athletic",
+    "team_slot": 0,
+    "played": 20
+   }
+  ]
+ },
+ {
+  "competition_id": 131,
+  "competition_name": null,
+  "club_count": 1,
+  "rows": [
+   {
+    "position": 1,
+    "team_id": 1003119,
+    "club_uid": 1135381,
+    "club_short_name": "Hartwell United",
+    "team_slot": 0,
+    "played": 20
+   }
+  ]
+ }
+]

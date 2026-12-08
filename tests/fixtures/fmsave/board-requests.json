@@ -1,0 +1,22 @@
+[
+ {
+  "club_uid": 1001711,
+  "kind": "improve_training_facilities",
+  "kind_code": 3004,
+  "status": "in_progress",
+  "target_team_id": null,
+  "requested_on": null,
+  "started_on": "2026-09-01",
+  "expected_completion_on": "2027-08-01"
+ },
+ {
+  "club_uid": 1001711,
+  "kind": "unknown",
+  "kind_code": 3999,
+  "status": "pending",
+  "target_team_id": null,
+  "requested_on": "2026-11-20",
+  "started_on": null,
+  "expected_completion_on": null
+ }
+]

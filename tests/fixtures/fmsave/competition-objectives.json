@@ -1,0 +1,26 @@
+[
+ {
+  "club_uid": 1001711,
+  "kind": "challenge_for_league_title",
+  "kind_code": 2565,
+  "competition_id": 51,
+  "competition_name": null,
+  "audience_code": 1
+ },
+ {
+  "club_uid": 1001711,
+  "kind": "reach_latter_stages",
+  "kind_code": 1802,
+  "competition_id": 637,
+  "competition_name": null,
+  "audience_code": 1
+ },
+ {
+  "club_uid": 1001711,
+  "kind": "challenge_for_cup",
+  "kind_code": 265,
+  "competition_id": 658,
+  "competition_name": null,
+  "audience_code": 1
+ }
+]

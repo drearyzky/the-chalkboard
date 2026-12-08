@@ -1,0 +1,56 @@
+[
+ {
+  "team_id": 1001350,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 0,
+  "coach_assignments": [
+   {
+    "staff_uid": 1885124,
+    "person_selector": 3,
+    "categories": [
+     "defending_tactical",
+     "possession_tactical"
+    ],
+    "categories_code": [
+     2,
+     4
+    ]
+   },
+   {
+    "staff_uid": null,
+    "person_selector": 9,
+    "categories": [
+     "fitness"
+    ],
+    "categories_code": [
+     0
+    ]
+   },
+   {
+    "staff_uid": 777,
+    "person_selector": 4,
+    "categories": [],
+    "categories_code": []
+   }
+  ]
+ },
+ {
+  "team_id": 25154,
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_slot": 1,
+  "coach_assignments": [
+   {
+    "staff_uid": 1885124,
+    "person_selector": 3,
+    "categories": [
+     "fitness"
+    ],
+    "categories_code": [
+     0
+    ]
+   }
+  ]
+ }
+]

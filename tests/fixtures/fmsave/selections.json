@@ -1,0 +1,262 @@
+[
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 0,
+  "player_uid": 29009478,
+  "player_name": "Rasmus Redfearn"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 1,
+  "player_uid": 1999297303,
+  "player_name": "Milo Thursby"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 2,
+  "player_uid": 28064829,
+  "player_name": "Dario Northam"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 3,
+  "player_uid": 1999101055,
+  "player_name": "Quillon Rawcliffe"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 4,
+  "player_uid": 68296585,
+  "player_name": "Cai Dunmore"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 5,
+  "player_uid": 1999141738,
+  "player_name": "Underhill"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 6,
+  "player_uid": 1999297394,
+  "player_name": "Ilan Stannard"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 7,
+  "player_uid": 1999295590,
+  "player_name": "Piran Farrow"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 8,
+  "player_uid": 17261485,
+  "player_name": "Kiran Ashdown"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 9,
+  "player_uid": 1999368849,
+  "player_name": "Dorian Garside"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": false,
+  "slot": 10,
+  "player_uid": 20219843,
+  "player_name": "Osric Hartree"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 0,
+  "player_uid": 1999403787,
+  "player_name": "Anselm Kershaw"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 1,
+  "player_uid": 1999472418,
+  "player_name": "Hollis Birtles"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 2,
+  "player_uid": 1999538266,
+  "player_name": "Kester Yeadon"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 3,
+  "player_uid": 1999472435,
+  "player_name": "Brio Holloway"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 4,
+  "player_uid": 1999404019,
+  "player_name": "Soren Lomax"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 5,
+  "player_uid": 1999403042,
+  "player_name": "Dario Dunmore"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 6,
+  "player_uid": 1999351891,
+  "player_name": "Ulric Blyth"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 7,
+  "player_uid": 1999448594,
+  "player_name": "Tavi Abernethy"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 8,
+  "player_uid": 1999467053,
+  "player_name": "Wystan Darrow"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 9,
+  "player_uid": 1999466850,
+  "player_name": "Halvard Whiteley"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 10,
+  "player_uid": 1999403916,
+  "player_name": "Goran Mossop"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 11,
+  "player_uid": 1999370406,
+  "player_name": "Dario Kershaw"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 12,
+  "player_uid": 1999460987,
+  "player_name": "Valen Varney"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 13,
+  "player_uid": 1999556121,
+  "player_name": "Olwen Felgate"
+ },
+ {
+  "club_uid": 1001711,
+  "club_name": "Northbridge FC",
+  "team_id": 1001350,
+  "team_slot": 0,
+  "substitute": true,
+  "slot": 14,
+  "player_uid": 1999555033,
+  "player_name": "Ilan Sedgwick"
+ }
+]

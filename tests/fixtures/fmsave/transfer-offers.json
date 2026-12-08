@@ -1,0 +1,50 @@
+[
+ {
+  "id": 4,
+  "player_uid": 13095234,
+  "player_name": "Ours",
+  "buyer_team_id": 5,
+  "buyer_club_uid": 55,
+  "buyer_club_name": "Rich FC",
+  "seller_team_id": 1001350,
+  "seller_club_uid": 1001711,
+  "seller_club_name": "Northbridge FC",
+  "fee": 40000000,
+  "appearance_fees": [
+   {
+    "fee": 1000000,
+    "appearances": 20
+   }
+  ],
+  "submitted_on": "2026-11-25",
+  "transfer_date": "2027-01-02",
+  "status": "submitted",
+  "status_code": 0,
+  "installment_fees": [
+   {
+    "fee": 5000000,
+    "count": 2,
+    "interval_months": 12
+   }
+  ],
+  "international_appearance_fees": [],
+  "next_sale_profit_percent": 20
+ },
+ {
+  "id": 5,
+  "player_uid": 888,
+  "player_name": "Their Guy",
+  "buyer_team_id": 1001350,
+  "buyer_club_uid": 1001711,
+  "buyer_club_name": "Northbridge FC",
+  "seller_team_id": 9,
+  "seller_club_uid": 66,
+  "seller_club_name": "Seller FC",
+  "fee": 12000000,
+  "appearance_fees": [],
+  "submitted_on": "2026-11-26",
+  "transfer_date": null,
+  "status": "contract",
+  "status_code": 5
+ }
+]

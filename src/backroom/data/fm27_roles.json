@@ -1,0 +1,1909 @@
+{
+ "source": "FM27 27.1 player profile and tactic screens (user's game, 2026-11-22)",
+ "groups": {
+  "GK": {
+   "in_possession": [
+    {
+     "role": "Ball-Playing Goalkeeper",
+     "key": [
+      "aerial_reach",
+      "agility",
+      "command_of_area",
+      "communication",
+      "concentration",
+      "handling",
+      "kicking",
+      "positioning",
+      "reflexes"
+     ],
+     "preferable": [
+      "anticipation",
+      "composure",
+      "decisions",
+      "eccentricity",
+      "one_on_ones",
+      "passing",
+      "throwing"
+     ]
+    },
+    {
+     "role": "Goalkeeper",
+     "key": [
+      "aerial_reach",
+      "agility",
+      "command_of_area",
+      "communication",
+      "concentration",
+      "handling",
+      "positioning",
+      "reflexes"
+     ],
+     "preferable": [
+      "anticipation",
+      "decisions",
+      "kicking",
+      "one_on_ones",
+      "throwing"
+     ]
+    },
+    {
+     "role": "No-Nonsense Goalkeeper",
+     "key": [
+      "aerial_reach",
+      "agility",
+      "command_of_area",
+      "communication",
+      "concentration",
+      "handling",
+      "positioning",
+      "reflexes"
+     ],
+     "preferable": [
+      "anticipation",
+      "decisions",
+      "one_on_ones"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Goalkeeper",
+     "key": [
+      "aerial_reach",
+      "agility",
+      "command_of_area",
+      "communication",
+      "concentration",
+      "handling",
+      "positioning",
+      "reflexes"
+     ],
+     "preferable": [
+      "anticipation",
+      "decisions",
+      "one_on_ones"
+     ]
+    },
+    {
+     "role": "Line-Holding Keeper",
+     "key": [
+      "aerial_reach",
+      "agility",
+      "command_of_area",
+      "communication",
+      "concentration",
+      "handling",
+      "positioning",
+      "reflexes"
+     ],
+     "preferable": [
+      "anticipation",
+      "decisions",
+      "one_on_ones"
+     ]
+    },
+    {
+     "role": "Sweeper Keeper",
+     "key": [
+      "aerial_reach",
+      "agility",
+      "anticipation",
+      "command_of_area",
+      "communication",
+      "decisions",
+      "handling",
+      "one_on_ones",
+      "reflexes"
+     ],
+     "preferable": [
+      "acceleration",
+      "concentration",
+      "eccentricity",
+      "positioning"
+     ]
+    }
+   ]
+  },
+  "DC": {
+   "in_possession": [
+    {
+     "role": "Advanced Centre-Back",
+     "key": [
+      "anticipation",
+      "composure",
+      "decisions",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "passing",
+      "positioning",
+      "strength",
+      "tackling",
+      "teamwork",
+      "technique"
+     ],
+     "preferable": [
+      "aggression",
+      "bravery",
+      "concentration",
+      "dribbling",
+      "first_touch",
+      "pace",
+      "stamina",
+      "vision"
+     ]
+    },
+    {
+     "role": "Ball-Playing Centre-Back",
+     "key": [
+      "anticipation",
+      "composure",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "passing",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "aggression",
+      "bravery",
+      "concentration",
+      "decisions",
+      "first_touch",
+      "pace",
+      "technique",
+      "vision"
+     ]
+    },
+    {
+     "role": "Centre-Back",
+     "key": [
+      "anticipation",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "aggression",
+      "bravery",
+      "composure",
+      "concentration",
+      "decisions",
+      "pace"
+     ]
+    },
+    {
+     "role": "No-Nonsense Centre-Back",
+     "key": [
+      "anticipation",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "aggression",
+      "bravery",
+      "concentration",
+      "pace"
+     ]
+    },
+    {
+     "role": "Overlapping Centre-Back",
+     "key": [
+      "anticipation",
+      "crossing",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "pace",
+      "stamina",
+      "strength",
+      "tackling",
+      "work_rate"
+     ],
+     "preferable": [
+      "acceleration",
+      "aggression",
+      "agility",
+      "bravery",
+      "composure",
+      "concentration",
+      "decisions",
+      "dribbling",
+      "off_the_ball",
+      "positioning",
+      "technique"
+     ]
+    },
+    {
+     "role": "Wide Centre-Back",
+     "key": [
+      "anticipation",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "acceleration",
+      "aggression",
+      "agility",
+      "bravery",
+      "composure",
+      "concentration",
+      "decisions",
+      "dribbling",
+      "pace",
+      "stamina",
+      "work_rate"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Centre-Back",
+     "key": [
+      "anticipation",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "aggression",
+      "bravery",
+      "composure",
+      "concentration",
+      "decisions",
+      "pace"
+     ]
+    },
+    {
+     "role": "Covering Centre-Back",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "pace",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "acceleration",
+      "bravery"
+     ]
+    },
+    {
+     "role": "Covering Wide Centre-Back",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "pace",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "bravery"
+     ]
+    },
+    {
+     "role": "Stopping Centre-Back",
+     "key": [
+      "anticipation",
+      "bravery",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "concentration",
+      "decisions",
+      "pace"
+     ]
+    },
+    {
+     "role": "Stopping Wide Centre-Back",
+     "key": [
+      "aggression",
+      "anticipation",
+      "bravery",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "concentration",
+      "decisions",
+      "pace"
+     ]
+    },
+    {
+     "role": "Wide Centre-Back",
+     "key": [
+      "anticipation",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "acceleration",
+      "aggression",
+      "agility",
+      "bravery",
+      "concentration",
+      "decisions",
+      "pace"
+     ]
+    }
+   ]
+  },
+  "FB": {
+   "in_possession": [
+    {
+     "role": "Full-Back",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "concentration",
+      "marking",
+      "positioning",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "agility",
+      "crossing",
+      "decisions",
+      "dribbling",
+      "pace",
+      "passing",
+      "stamina",
+      "technique",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Inside Full-Back",
+     "key": [
+      "anticipation",
+      "heading",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling"
+     ],
+     "preferable": [
+      "acceleration",
+      "aggression",
+      "agility",
+      "bravery",
+      "composure",
+      "concentration",
+      "decisions",
+      "dribbling",
+      "jumping_reach",
+      "pace",
+      "stamina",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Inside Wing-Back",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "composure",
+      "decisions",
+      "passing",
+      "positioning",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "agility",
+      "concentration",
+      "first_touch",
+      "marking",
+      "stamina",
+      "technique",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Playmaking Wing-Back",
+     "key": [
+      "acceleration",
+      "composure",
+      "decisions",
+      "first_touch",
+      "passing",
+      "tackling",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "concentration",
+      "crossing",
+      "dribbling",
+      "marking",
+      "off_the_ball",
+      "pace",
+      "positioning",
+      "stamina",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Wing-Back",
+     "key": [
+      "acceleration",
+      "crossing",
+      "marking",
+      "pace",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "balance",
+      "concentration",
+      "decisions",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "positioning",
+      "technique"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Full-Back",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "marking",
+      "positioning",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "aggression",
+      "agility",
+      "concentration",
+      "decisions",
+      "pace",
+      "stamina",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Holding Full-Back",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "concentration",
+      "decisions",
+      "marking",
+      "positioning",
+      "tackling"
+     ],
+     "preferable": [
+      "agility",
+      "pace",
+      "teamwork"
+     ]
+    },
+    {
+     "role": "Pressing Full-Back",
+     "key": [
+      "acceleration",
+      "aggression",
+      "anticipation",
+      "marking",
+      "positioning",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "bravery",
+      "concentration",
+      "decisions",
+      "stamina"
+     ]
+    }
+   ]
+  },
+  "WB": {
+   "in_possession": [
+    {
+     "role": "Advanced Wing-Back",
+     "key": [
+      "acceleration",
+      "agility",
+      "crossing",
+      "dribbling",
+      "off_the_ball",
+      "pace",
+      "stamina",
+      "teamwork",
+      "technique",
+      "work_rate"
+     ],
+     "preferable": [
+      "anticipation",
+      "balance",
+      "decisions",
+      "first_touch",
+      "flair",
+      "marking",
+      "passing",
+      "positioning",
+      "tackling"
+     ]
+    },
+    {
+     "role": "Inside Wing-Back",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "composure",
+      "decisions",
+      "passing",
+      "positioning",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "agility",
+      "concentration",
+      "first_touch",
+      "marking",
+      "pace",
+      "stamina",
+      "technique",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Playmaking Wing-Back",
+     "key": [
+      "acceleration",
+      "composure",
+      "decisions",
+      "first_touch",
+      "passing",
+      "tackling",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "concentration",
+      "crossing",
+      "dribbling",
+      "marking",
+      "off_the_ball",
+      "pace",
+      "positioning",
+      "stamina",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Wing-Back",
+     "key": [
+      "acceleration",
+      "crossing",
+      "marking",
+      "pace",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "balance",
+      "concentration",
+      "decisions",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "positioning",
+      "technique"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Holding Wing-Back",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "concentration",
+      "decisions",
+      "marking",
+      "positioning",
+      "tackling"
+     ],
+     "preferable": [
+      "agility",
+      "pace",
+      "stamina",
+      "teamwork"
+     ]
+    },
+    {
+     "role": "Pressing Wing-Back",
+     "key": [
+      "acceleration",
+      "aggression",
+      "anticipation",
+      "marking",
+      "positioning",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "bravery",
+      "concentration",
+      "decisions",
+      "pace"
+     ]
+    },
+    {
+     "role": "Wing-Back",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "marking",
+      "positioning",
+      "stamina",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": []
+    }
+   ]
+  },
+  "DM": {
+   "in_possession": [
+    {
+     "role": "Box-To-Box Midfielder",
+     "key": [
+      "off_the_ball",
+      "passing",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "acceleration",
+      "aggression",
+      "anticipation",
+      "balance",
+      "composure",
+      "decisions",
+      "dribbling",
+      "finishing",
+      "first_touch",
+      "long_shots",
+      "pace",
+      "positioning",
+      "strength",
+      "technique"
+     ]
+    },
+    {
+     "role": "Box-To-Box Playmaker",
+     "key": [
+      "composure",
+      "decisions",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "stamina",
+      "teamwork",
+      "technique",
+      "vision",
+      "work_rate"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "balance",
+      "dribbling",
+      "long_shots",
+      "marking",
+      "pace",
+      "positioning",
+      "tackling"
+     ]
+    },
+    {
+     "role": "Deep-Lying Playmaker",
+     "key": [
+      "composure",
+      "decisions",
+      "first_touch",
+      "passing",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "anticipation",
+      "balance",
+      "concentration",
+      "marking",
+      "off_the_ball",
+      "positioning",
+      "stamina",
+      "tackling",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Defensive Midfielder",
+     "key": [
+      "anticipation",
+      "concentration",
+      "positioning",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "aggression",
+      "composure",
+      "decisions",
+      "first_touch",
+      "marking",
+      "passing",
+      "stamina",
+      "strength",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Half Back",
+     "key": [
+      "anticipation",
+      "concentration",
+      "heading",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "aggression",
+      "bravery",
+      "composure",
+      "decisions",
+      "first_touch",
+      "passing",
+      "stamina",
+      "work_rate"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Defensive Midfielder",
+     "key": [
+      "anticipation",
+      "decisions",
+      "positioning",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "concentration",
+      "marking",
+      "stamina",
+      "strength"
+     ]
+    },
+    {
+     "role": "Dropping Defensive Midfielder",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "jumping_reach",
+      "marking",
+      "positioning",
+      "strength",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "stamina"
+     ]
+    },
+    {
+     "role": "Pressing Defensive Midfielder",
+     "key": [
+      "aggression",
+      "anticipation",
+      "decisions",
+      "positioning",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "concentration",
+      "marking",
+      "pace",
+      "strength"
+     ]
+    },
+    {
+     "role": "Screening Defensive Midfielder",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "marking",
+      "positioning",
+      "tackling"
+     ],
+     "preferable": [
+      "stamina",
+      "strength",
+      "teamwork",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Wide Covering Defensive Midfielder",
+     "key": [
+      "agility",
+      "anticipation",
+      "decisions",
+      "marking",
+      "positioning",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "concentration",
+      "pace",
+      "strength"
+     ]
+    }
+   ]
+  },
+  "MC": {
+   "in_possession": [
+    {
+     "role": "Advanced Playmaker",
+     "key": [
+      "composure",
+      "decisions",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "crossing",
+      "dribbling",
+      "flair"
+     ]
+    },
+    {
+     "role": "Attacking Midfielder",
+     "key": [
+      "composure",
+      "first_touch",
+      "flair",
+      "long_shots",
+      "off_the_ball",
+      "passing",
+      "technique"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "crossing",
+      "decisions",
+      "dribbling",
+      "finishing",
+      "vision"
+     ]
+    },
+    {
+     "role": "Central Midfielder",
+     "key": [
+      "decisions",
+      "first_touch",
+      "passing",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "anticipation",
+      "composure",
+      "concentration",
+      "off_the_ball",
+      "positioning",
+      "stamina",
+      "technique",
+      "vision",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Channel Midfielder",
+     "key": [
+      "acceleration",
+      "composure",
+      "crossing",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "technique",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "decisions",
+      "dribbling",
+      "flair",
+      "long_shots",
+      "pace",
+      "stamina",
+      "vision"
+     ]
+    },
+    {
+     "role": "Midfield Playmaker",
+     "key": [
+      "composure",
+      "decisions",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "dribbling",
+      "flair",
+      "positioning",
+      "stamina",
+      "tackling",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Wide Central Midfielder",
+     "key": [
+      "decisions",
+      "first_touch",
+      "passing",
+      "tackling",
+      "teamwork"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "composure",
+      "concentration",
+      "crossing",
+      "dribbling",
+      "off_the_ball",
+      "positioning",
+      "stamina",
+      "technique",
+      "vision",
+      "work_rate"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Central Midfielder",
+     "key": [
+      "decisions",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "anticipation",
+      "concentration",
+      "marking",
+      "positioning",
+      "stamina"
+     ]
+    },
+    {
+     "role": "Pressing Central Midfielder",
+     "key": [
+      "aggression",
+      "anticipation",
+      "decisions",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "concentration",
+      "marking",
+      "pace",
+      "positioning",
+      "strength"
+     ]
+    },
+    {
+     "role": "Screening Central Midfielder",
+     "key": [
+      "concentration",
+      "decisions",
+      "marking",
+      "positioning",
+      "tackling"
+     ],
+     "preferable": [
+      "anticipation",
+      "stamina",
+      "teamwork",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Wide Covering Central Midfielder",
+     "key": [
+      "agility",
+      "decisions",
+      "marking",
+      "stamina",
+      "tackling",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "anticipation",
+      "concentration",
+      "pace",
+      "positioning"
+     ]
+    }
+   ]
+  },
+  "WM": {
+   "in_possession": [
+    {
+     "role": "Inside Winger",
+     "key": [
+      "acceleration",
+      "agility",
+      "composure",
+      "dribbling",
+      "first_touch",
+      "teamwork",
+      "technique"
+     ],
+     "preferable": [
+      "anticipation",
+      "balance",
+      "crossing",
+      "flair",
+      "long_shots",
+      "off_the_ball",
+      "pace",
+      "passing",
+      "stamina",
+      "vision",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Playmaking Winger",
+     "key": [
+      "acceleration",
+      "composure",
+      "crossing",
+      "decisions",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "flair",
+      "pace",
+      "stamina",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Wide Midfielder",
+     "key": [
+      "crossing",
+      "decisions",
+      "pace",
+      "passing",
+      "stamina",
+      "teamwork",
+      "technique",
+      "work_rate"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "composure",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "vision"
+     ]
+    },
+    {
+     "role": "Winger",
+     "key": [
+      "acceleration",
+      "agility",
+      "crossing",
+      "dribbling",
+      "pace",
+      "teamwork",
+      "technique"
+     ],
+     "preferable": [
+      "anticipation",
+      "balance",
+      "first_touch",
+      "flair",
+      "off_the_ball",
+      "passing",
+      "stamina",
+      "work_rate"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Tracking Wide Midfielder",
+     "key": [
+      "aggression",
+      "anticipation",
+      "decisions",
+      "teamwork",
+      "work_rate",
+      "acceleration",
+      "stamina"
+     ],
+     "preferable": [
+      "agility",
+      "marking",
+      "off_the_ball",
+      "pace",
+      "positioning",
+      "tackling"
+     ]
+    },
+    {
+     "role": "Wide Midfielder",
+     "key": [
+      "acceleration",
+      "decisions",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "agility",
+      "anticipation",
+      "marking",
+      "off_the_ball",
+      "pace",
+      "stamina"
+     ]
+    },
+    {
+     "role": "Wide Outlet Wide Midfielder",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "off_the_ball",
+      "pace",
+      "teamwork"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "composure",
+      "dribbling",
+      "first_touch",
+      "marking"
+     ]
+    }
+   ]
+  },
+  "W": {
+   "in_possession": [
+    {
+     "role": "Inside Forward",
+     "key": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "composure",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "technique"
+     ],
+     "preferable": [
+      "balance",
+      "crossing",
+      "finishing",
+      "flair",
+      "long_shots",
+      "pace",
+      "passing",
+      "stamina",
+      "vision",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Inside Winger",
+     "key": [
+      "acceleration",
+      "agility",
+      "composure",
+      "dribbling",
+      "first_touch",
+      "teamwork",
+      "technique"
+     ],
+     "preferable": [
+      "anticipation",
+      "balance",
+      "crossing",
+      "flair",
+      "long_shots",
+      "off_the_ball",
+      "pace",
+      "passing",
+      "stamina",
+      "vision",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Playmaking Winger",
+     "key": [
+      "acceleration",
+      "composure",
+      "crossing",
+      "decisions",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "flair",
+      "pace",
+      "stamina",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Wide Forward",
+     "key": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "pace",
+      "technique"
+     ],
+     "preferable": [
+      "balance",
+      "composure",
+      "crossing",
+      "finishing",
+      "flair",
+      "passing",
+      "stamina",
+      "work_rate"
+     ]
+    },
+    {
+     "role": "Winger",
+     "key": [
+      "acceleration",
+      "agility",
+      "crossing",
+      "dribbling",
+      "pace",
+      "teamwork",
+      "technique"
+     ],
+     "preferable": [
+      "anticipation",
+      "balance",
+      "first_touch",
+      "flair",
+      "off_the_ball",
+      "passing",
+      "stamina",
+      "work_rate"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Inside Outlet Winger",
+     "key": [
+      "anticipation",
+      "balance",
+      "concentration",
+      "decisions",
+      "off_the_ball",
+      "teamwork"
+     ],
+     "preferable": [
+      "acceleration",
+      "composure",
+      "dribbling",
+      "first_touch",
+      "marking",
+      "strength"
+     ]
+    },
+    {
+     "role": "Tracking Winger",
+     "key": [
+      "acceleration",
+      "aggression",
+      "anticipation",
+      "decisions",
+      "stamina",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "marking",
+      "off_the_ball",
+      "pace",
+      "positioning",
+      "tackling"
+     ]
+    },
+    {
+     "role": "Wide Outlet Winger",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "off_the_ball",
+      "pace",
+      "teamwork"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "composure",
+      "dribbling",
+      "first_touch",
+      "marking"
+     ]
+    },
+    {
+     "role": "Winger",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "decisions",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "agility",
+      "marking",
+      "off_the_ball",
+      "pace",
+      "stamina"
+     ]
+    }
+   ]
+  },
+  "AMC": {
+   "in_possession": [
+    {
+     "role": "Advanced Playmaker",
+     "key": [
+      "composure",
+      "decisions",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "crossing",
+      "dribbling",
+      "flair"
+     ]
+    },
+    {
+     "role": "Attacking Midfielder",
+     "key": [
+      "composure",
+      "first_touch",
+      "flair",
+      "long_shots",
+      "off_the_ball",
+      "passing",
+      "technique"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "crossing",
+      "decisions",
+      "dribbling",
+      "finishing",
+      "vision"
+     ]
+    },
+    {
+     "role": "Channel Midfielder",
+     "key": [
+      "acceleration",
+      "composure",
+      "crossing",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "technique",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "decisions",
+      "dribbling",
+      "flair",
+      "long_shots",
+      "pace",
+      "stamina",
+      "vision"
+     ]
+    },
+    {
+     "role": "Free Role",
+     "key": [
+      "composure",
+      "dribbling",
+      "first_touch",
+      "flair",
+      "long_shots",
+      "off_the_ball",
+      "passing",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "acceleration",
+      "agility",
+      "anticipation",
+      "crossing",
+      "decisions",
+      "finishing"
+     ]
+    },
+    {
+     "role": "Second Striker",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "composure",
+      "finishing",
+      "first_touch",
+      "off_the_ball"
+     ],
+     "preferable": [
+      "agility",
+      "concentration",
+      "decisions",
+      "dribbling",
+      "long_shots",
+      "pace",
+      "passing",
+      "stamina",
+      "technique",
+      "work_rate"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Attacking Midfielder",
+     "key": [
+      "anticipation",
+      "decisions",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "marking",
+      "off_the_ball",
+      "stamina",
+      "teamwork"
+     ]
+    },
+    {
+     "role": "Central Outlet Attacking Midfielder",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "off_the_ball",
+      "teamwork",
+      "balance"
+     ],
+     "preferable": [
+      "composure",
+      "strength"
+     ]
+    },
+    {
+     "role": "Splitting Outlet Attacking Midfielder",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "off_the_ball",
+      "pace",
+      "teamwork"
+     ],
+     "preferable": [
+      "acceleration",
+      "composure",
+      "first_touch",
+      "marking"
+     ]
+    },
+    {
+     "role": "Tracking Attacking Midfielder",
+     "key": [
+      "aggression",
+      "anticipation",
+      "decisions",
+      "stamina",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "marking",
+      "off_the_ball",
+      "positioning"
+     ]
+    }
+   ]
+  },
+  "ST": {
+   "in_possession": [
+    {
+     "role": "Centre Forward",
+     "key": [
+      "acceleration",
+      "composure",
+      "finishing",
+      "first_touch",
+      "heading",
+      "off_the_ball",
+      "strength",
+      "technique"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "balance",
+      "decisions",
+      "dribbling",
+      "jumping_reach",
+      "pace",
+      "passing"
+     ]
+    },
+    {
+     "role": "Channel Forward",
+     "key": [
+      "acceleration",
+      "composure",
+      "dribbling",
+      "finishing",
+      "first_touch",
+      "off_the_ball",
+      "technique",
+      "work_rate"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "balance",
+      "crossing",
+      "decisions",
+      "heading",
+      "passing",
+      "stamina"
+     ]
+    },
+    {
+     "role": "Deep-Lying Forward",
+     "key": [
+      "composure",
+      "finishing",
+      "first_touch",
+      "off_the_ball",
+      "strength",
+      "technique"
+     ],
+     "preferable": [
+      "anticipation",
+      "balance",
+      "decisions",
+      "dribbling",
+      "passing",
+      "teamwork",
+      "vision"
+     ]
+    },
+    {
+     "role": "False Nine",
+     "key": [
+      "acceleration",
+      "composure",
+      "decisions",
+      "dribbling",
+      "first_touch",
+      "off_the_ball",
+      "passing",
+      "teamwork",
+      "technique",
+      "vision"
+     ],
+     "preferable": [
+      "agility",
+      "anticipation",
+      "balance",
+      "finishing",
+      "flair"
+     ]
+    },
+    {
+     "role": "Poacher",
+     "key": [
+      "acceleration",
+      "anticipation",
+      "composure",
+      "concentration",
+      "finishing",
+      "heading",
+      "off_the_ball"
+     ],
+     "preferable": [
+      "balance",
+      "decisions",
+      "first_touch",
+      "technique"
+     ]
+    },
+    {
+     "role": "Target Forward",
+     "key": [
+      "aggression",
+      "balance",
+      "bravery",
+      "composure",
+      "finishing",
+      "heading",
+      "jumping_reach",
+      "off_the_ball",
+      "strength"
+     ],
+     "preferable": [
+      "anticipation",
+      "decisions",
+      "first_touch",
+      "teamwork"
+     ]
+    }
+   ],
+   "out_of_possession": [
+    {
+     "role": "Central Outlet Centre Forward",
+     "key": [
+      "anticipation",
+      "balance",
+      "concentration",
+      "decisions",
+      "off_the_ball",
+      "teamwork"
+     ],
+     "preferable": [
+      "composure",
+      "first_touch",
+      "marking",
+      "strength"
+     ]
+    },
+    {
+     "role": "Centre Forward",
+     "key": [
+      "anticipation",
+      "decisions",
+      "work_rate"
+     ],
+     "preferable": [
+      "aggression",
+      "marking",
+      "off_the_ball",
+      "stamina",
+      "teamwork"
+     ]
+    },
+    {
+     "role": "Splitting Outlet Centre Forward",
+     "key": [
+      "anticipation",
+      "concentration",
+      "decisions",
+      "off_the_ball",
+      "teamwork"
+     ],
+     "preferable": [
+      "acceleration",
+      "composure",
+      "first_touch",
+      "marking"
+     ]
+    },
+    {
+     "role": "Tracking Centre Forward",
+     "key": [
+      "aggression",
+      "anticipation",
+      "decisions",
+      "stamina",
+      "teamwork",
+      "work_rate"
+     ],
+     "preferable": [
+      "marking",
+      "off_the_ball",
+      "positioning"
+     ]
+    }
+   ]
+  }
+ }
+}

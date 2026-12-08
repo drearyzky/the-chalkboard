@@ -1,0 +1,52 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write      # to create the draft release; no other secrets are used
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Tag matches the version in pyproject.toml
+        id: version
+        run: |
+          $version = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ("${{ github.ref_name }}" -ne "v$version") { throw "Tag ${{ github.ref_name }} doesn't match version $version." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      # One command per step: a PowerShell step only fails on its LAST command's exit code.
+      - name: Install
+        run: python -m pip install --upgrade pip "-e" ".[dev]"
+      - name: Tests
+        run: python -m pytest -q
+      - name: Scrub check
+        run: python tools/scrub_check.py .
+      - name: Inno Setup
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
+          if (-not $iscc) { choco install innosetup -y --no-progress; if ($LASTEXITCODE) { throw "Could not install Inno Setup (ISCC.exe missing)." } }
+      - name: Build the installer
+        run: powershell -ExecutionPolicy Bypass -File packaging\build.ps1
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $exe = "dist\The-Chalkboard-Setup-$v.exe"
+          if (-not (Test-Path $exe)) { throw "$exe was not built." }
+          @"
+          The Chalkboard: FM Companion $v for Windows 10/11.
+
+          Download The-Chalkboard-Setup-$v.exe and run it. Until the installer is code-signed, Windows SmartScreen may
+          warn: click More info, then Run anyway. See the README for what the app does and the code signing policy.
+          "@ | Set-Content release-notes.md -Encoding utf8
+          gh release create "${{ github.ref_name }}" $exe --draft --title "The Chalkboard $v" --notes-file release-notes.md

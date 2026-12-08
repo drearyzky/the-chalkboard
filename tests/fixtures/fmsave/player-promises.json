@@ -1,0 +1,26 @@
+[
+ {
+  "club_uid": 1001711,
+  "player_uid": 13095234,
+  "kind": "playing_time",
+  "kind_code": 1,
+  "made_on": "2026-08-01",
+  "deadline": "2026-12-20"
+ },
+ {
+  "club_uid": 1001711,
+  "player_uid": null,
+  "kind": "unknown",
+  "kind_code": 77,
+  "made_on": null,
+  "deadline": "2027-03-01"
+ },
+ {
+  "club_uid": 99,
+  "player_uid": 1,
+  "kind": "playing_time",
+  "kind_code": 1,
+  "made_on": null,
+  "deadline": null
+ }
+]

@@ -1,0 +1,35 @@
+[
+ {
+  "nation_id": 1,
+  "teams": [
+   {
+    "team_id": 1001350,
+    "slot": 0,
+    "club_uid": 1001350,
+    "is_affiliate": false
+   }
+  ]
+ },
+ {
+  "nation_id": 1,
+  "teams": [
+   {
+    "team_id": 1001338,
+    "slot": 0,
+    "club_uid": 1001338,
+    "is_affiliate": false
+   }
+  ]
+ },
+ {
+  "nation_id": 2,
+  "teams": [
+   {
+    "team_id": 1003119,
+    "slot": 0,
+    "club_uid": 1003119,
+    "is_affiliate": false
+   }
+  ]
+ }
+]

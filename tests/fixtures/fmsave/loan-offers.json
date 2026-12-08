@@ -1,0 +1,16 @@
+[
+ {
+  "id": 7,
+  "player_uid": 29009478,
+  "player_name": "Kid",
+  "borrower_team_id": 3,
+  "borrower_club_uid": 33,
+  "borrower_club_name": "Fallowfield Athletic",
+  "lender_team_id": 1001350,
+  "lender_club_uid": 1001711,
+  "lender_club_name": "Northbridge FC",
+  "status": "submitted",
+  "status_code": 0,
+  "playing_monthly_fee": 50000
+ }
+]

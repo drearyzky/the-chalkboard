@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Chalkboard: FM Companion</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="club">
+      <span class="crest" aria-hidden="true"></span>
+      <span id="club-name" class="club-name">No save loaded</span>
+      <span id="save-meta" class="save-meta"></span>
+    </div>
+    <div id="load-status" class="load-status" role="status" aria-live="polite"></div>
+    <div class="topbar-actions">
+      <button id="load-save" class="btn btn-primary">Load save</button>
+      <button id="open-settings" class="btn">Settings</button>
+      <button id="open-about" class="btn">About</button>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="Views">
+    <div class="wordmark" aria-label="The Chalkboard: FM Companion"><span>The</span> Chalkboard<small>FM Companion</small></div>
+    <button class="rail-item" data-view="squad">Squad</button>
+    <button class="rail-item" data-view="matches">Matches</button>
+    <button class="rail-item" data-view="staff">Staff</button>
+    <button class="rail-item" data-view="scouting">Scouting</button>
+    <button class="rail-item" data-view="office">Office <span id="office-badge" class="rail-badge" hidden></span></button>
+    <button class="rail-item" data-view="backroom">Bootroom</button>
+  </nav>
+
+  <main id="main" class="main">
+    <section id="view-squad" class="view" hidden>
+      <div class="view-head">
+        <h1>Squad</h1>
+        <div class="segmented" role="group" aria-label="Squad list">
+          <button class="seg is-on" data-team="0">First team</button>
+          <button class="seg" data-team="1">B team</button>
+          <button class="seg" data-team="2" title="U19 and any other squads">U19</button>
+          <button class="seg" data-team="3" title="Your players out on loan at other clubs">On loan</button>
+          <button class="seg" data-team="4" title="Depth chart for this season and the next two">Planning</button>
+        </div>
+      </div>
+      <p id="board-note" class="muted small" hidden>Suggested XI: FM saves line-ups only for your first team, so this
+        board uses your first-team tactic and fills each spot with this squad's best fit by role stars.</p>
+      <div class="pitches" id="pitches">
+        <figure class="pitch-wrap">
+          <figcaption>In possession <span id="xi-rating-ip"></span></figcaption>
+          <div id="pitch-ip" class="pitch" aria-label="In possession shape"></div>
+        </figure>
+        <figure class="pitch-wrap">
+          <figcaption>Out of possession <span id="xi-rating-oop"></span></figcaption>
+          <div id="pitch-oop" class="pitch" aria-label="Out of possession shape"></div>
+        </figure>
+      </div>
+      <div id="squad-scroll" class="table-wrap squad-scroll"><table id="squad-table" class="grid"></table></div>
+      <p id="squad-empty" class="empty" hidden></p>
+      <div id="planning" hidden></div>
+    </section>
+
+    <section id="view-matches" class="view" hidden>
+      <div class="view-head"><h1>Matches</h1><p class="muted">First team this season. Team rating is the average of your players' match ratings.</p></div>
+      <div class="match-summary" id="match-summary"></div>
+      <div class="table-wrap"><table id="match-table" class="grid"></table></div>
+      <p id="match-empty" class="empty" hidden></p>
+    </section>
+    <section id="view-staff" class="view" hidden>
+      <div class="view-head">
+        <h1>Staff</h1>
+        <p class="muted">Star ratings are estimates; they matched FM27 on 111 of 112 checks. Click anyone to see every training area and set their preferred jobs.</p>
+      </div>
+      <div class="segmented staff-switch" role="group" aria-label="Staff view">
+        <button class="seg is-on" data-staffview="own">Your staff</button>
+        <button class="seg" data-staffview="grid">Assignments</button>
+        <button class="seg" data-staffview="find">Find coaches</button>
+      </div>
+      <div id="staff-own">
+        <div class="table-wrap"><table id="staff-table" class="grid"></table></div>
+        <p id="staff-empty" class="empty" hidden></p>
+      </div>
+      <div id="coach-grid" hidden></div>
+      <div id="coach-search" hidden>
+        <div class="pool-filters">
+          <label>Job<select id="c-job">
+            <option value="">Any coaching job</option><option value="coach">Coach</option>
+            <option value="assistant_manager">Assistant manager</option><option value="goalkeeping_coach">Goalkeeping coach</option>
+            <option value="fitness_coach">Fitness coach</option><option value="set_piece_coach">Set-piece coach</option>
+            <option value="manager">Manager</option></select></label>
+          <label>Training area<select id="c-area">
+            <option value="">Their best area</option>
+            <option value="Attacking_Tactical">Attacking (tactical)</option><option value="Attacking_Technical">Attacking (technical)</option>
+            <option value="Defending_Tactical">Defending (tactical)</option><option value="Defending_Technical">Defending (technical)</option>
+            <option value="Possession_Tactical">Possession (tactical)</option><option value="Possession_Technical">Possession (technical)</option>
+            <option value="Set_Pieces">Set pieces</option><option value="Fitness">Fitness</option><option value="Goalkeeping">Goalkeeping</option></select></label>
+          <label>Stars at least<select id="c-stars"><option value="">Any</option><option>3</option><option>3.5</option>
+            <option>4</option><option>4.5</option><option>5</option></select></label>
+          <label>Age up to<input id="c-age" type="number" min="16" max="90" placeholder="any"></label>
+          <label>Wage up to<input id="c-wage" type="number" min="0" step="1000" placeholder="any"></label>
+          <label class="check"><input id="c-free" type="checkbox"> Free agents only</label>
+          <label class="check"><input id="c-own" type="checkbox" checked> Hide my staff</label>
+          <button id="c-search" class="btn btn-primary">Search</button>
+        </div>
+        <p id="coach-count" class="muted"></p>
+        <div class="table-wrap"><table id="coach-table" class="grid"></table></div>
+      </div>
+    </section>
+
+    <section id="view-scouting" class="view" hidden>
+      <div class="view-head">
+        <h1>Scouting</h1>
+        <div class="segmented" id="scout-switch" role="tablist"><button class="seg is-on" data-scoutview="search" role="tab">Search</button><button class="seg" data-scoutview="targets" role="tab">Targets</button></div>
+        <div class="pool-head"><span id="pool-status" class="muted"></span><button id="pool-read" class="btn">Read all players</button></div>
+      </div>
+      <div id="pool-search-view">
+      <form id="pool-filters" class="pool-filters" autocomplete="off">
+        <label>Position<select id="f-position"><option value="">Any</option></select></label>
+        <label>Role<select id="f-role" disabled><option value="">Best role</option></select></label>
+        <label>Stars at least<select id="f-stars"><option value="">Any</option></select></label>
+        <label>Age<span class="pair"><input id="f-age-min" type="number" min="14" max="45" placeholder="from"><input id="f-age-max" type="number" min="14" max="45" placeholder="to"></span></label>
+        <label>PA at least<input id="f-min-pa" type="number" min="1" max="200"></label>
+        <label>Value up to<input id="f-max-value" type="number" min="0" step="any" placeholder="any"></label>
+        <label>Contract ends by<input id="f-contract" type="date"></label>
+        <label class="check"><input id="f-loans" type="checkbox"> Hide players on loan</label>
+        <label class="check"><input id="f-floors" type="checkbox" checked> Only players meeting my hidden floors</label>
+        <button id="pool-search" class="btn btn-primary" type="submit">Search</button>
+      </form>
+      <div class="pool-bar">
+        <p id="pool-count" class="muted"></p>
+        <div class="pager"><button id="pool-prev" class="btn" type="button" disabled>Previous</button><span id="pool-page" class="muted"></span><button id="pool-next" class="btn" type="button" disabled>Next</button></div>
+      </div>
+      <div id="pool-scroll" class="pool-scroll"><table id="pool-table" class="grid"></table></div>
+      <p id="pool-empty" class="empty" hidden></p>
+      </div>
+      <div id="targets" hidden></div>
+    </section>
+
+    <section id="view-office" class="view" hidden>
+      <div class="view-head"><h1>Office</h1></div>
+      <div id="office"></div>
+    </section>
+    <section id="view-backroom" class="view" hidden>
+      <div class="view-head"><h1>Bootroom</h1></div>
+      <div class="backroom">
+        <aside class="br-side">
+          <h3>What your staff can see</h3>
+          <label class="check"><input type="checkbox" id="slice-squad" value="squad" checked> Squad &amp; youth</label>
+          <label class="check"><input type="checkbox" id="slice-staff" value="staff"> Staff &amp; coaching</label>
+          <label class="check"><input type="checkbox" id="slice-xi" value="xi" checked> Starting XI</label>
+          <label class="check"><input type="checkbox" id="slice-briefing" value="briefing"> Latest briefing</label>
+          <label class="check"><input type="checkbox" id="slice-shortlist" value="shortlist"> Scouting shortlist</label>
+          <label class="check"><input type="checkbox" id="slice-plan" value="plan"> Squad plan</label>
+          <label class="check"><input type="checkbox" id="slice-office" value="office"> Offers, promises and board</label>
+          <label class="check"><input type="checkbox" id="slice-registration" value="registration"> Nationality and registration</label>
+          <h3>Quick questions</h3>
+          <div class="chip-list" id="chip-list"></div>
+          <h3>Briefing</h3>
+          <div class="br-brief">
+            <button id="run-compact" class="btn">Compact <span class="muted">1 request</span></button>
+            <button id="run-full" class="btn">Full <span class="muted">5 requests</span></button>
+          </div>
+          <h3>Saved briefings</h3>
+          <div class="report-list" id="report-list"></div>
+        </aside>
+        <div class="br-main">
+          <div class="chat-feed" id="chat-feed" aria-live="polite"></div>
+          <div class="composer">
+            <div class="chat-pin" id="chat-pin" hidden><span id="chat-pin-label"></span><button id="chat-unpin" class="btn btn-quiet" title="Stop asking about this briefing">✕</button></div>
+            <div class="chat-shot" id="chat-shot" hidden><img id="chat-shot-img" alt="Attached screenshot"><span class="muted small">Screenshot attached</span><button id="chat-shot-remove" class="btn btn-quiet" title="Remove the screenshot">✕</button></div>
+            <textarea id="chat-input" rows="3" maxlength="2000" placeholder="Ask your staff about the squad, a player or the coaches (paste a screenshot with Ctrl+V)"></textarea>
+            <div class="composer-actions">
+              <button id="chat-attach" class="btn btn-quiet" title="Attach a screenshot from FM (or paste one with Ctrl+V)">Screenshot</button>
+              <input id="chat-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              <button id="chat-clear" class="btn btn-quiet">Clear chat</button>
+              <button id="copy-prompt" class="btn btn-quiet" title="Copy the full question with your club data, to paste into any AI chat">Copy prompt</button>
+              <button id="chat-send" class="btn btn-primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="panel-backdrop" class="panel-backdrop" hidden></div>
+  <aside id="info-panel" class="panel" role="dialog" aria-modal="true" hidden aria-labelledby="panel-title">
+    <div class="panel-head">
+      <h2 id="panel-title"></h2>
+      <button id="panel-close" class="btn btn-quiet panel-x" aria-label="Close" title="Close (Esc)">×</button>
+    </div>
+    <div id="panel-body" class="panel-body"></div>
+  </aside>
+
+  <div id="about" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="about-title">About</h2>
+        <button id="about-close" class="btn btn-quiet">Close</button>
+      </div>
+      <div id="about-body" class="about"></div>
+    </div>
+  </div>
+
+  <div id="settings" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="settings-title">Settings</h2>
+        <button id="settings-close" class="btn btn-quiet">Close</button>
+      </div>
+      <h3>Club colours</h3>
+      <p class="muted" id="colours-note">Pick your club's colours. They colour your player magnets and the crest.</p>
+      <p><span class="magnet-preview" id="magnet-preview"></span><span class="muted small" id="magnet-note"></span></p>
+      <div class="colour-row">
+        <label class="field">Main colour <input id="colour-primary" type="color" value="#14202B"></label>
+        <label class="field">Second colour <input id="colour-secondary" type="color" value="#FF6B1A"></label>
+        <button id="colours-reset" class="btn btn-quiet">Use default</button>
+      </div>
+      <h3>Floors</h3>
+      <p class="muted">A player meets the floors when all five hidden values pass. Defaults suit first-team starters and transfer targets.</p>
+      <div class="floors">
+        <label class="field">Consistency at least <input id="floor-consistency" type="number" min="1" max="20"></label>
+        <label class="field">Big matches at least <input id="floor-important-matches" type="number" min="1" max="20"></label>
+        <label class="field">Professionalism at least <input id="floor-professionalism" type="number" min="1" max="20"></label>
+        <label class="field">Pressure at least <input id="floor-pressure" type="number" min="1" max="20"></label>
+        <label class="field">Injury proneness at most <input id="floor-injury-proneness" type="number" min="1" max="20"></label>
+      </div>
+      <h3>Growth</h3>
+      <label class="field narrow">Highlight room to grow (PA − CA) for players under <input id="growth-age" type="number" min="15" max="40"></label>
+      <h3>Currency</h3>
+      <p class="muted">The currency your game shows. The save keeps money in pounds: use rate 1 for £, about 1.166
+        for € (measured on FM27). For anything else, set it to FM's figure divided by the app's.</p>
+      <div class="floors">
+        <label class="field">Currency <select id="currency-symbol"><option>£</option><option>€</option><option>$</option></select></label>
+        <label class="field">Rate <input id="currency-rate" type="number" min="0.01" max="1000" step="0.001"></label>
+      </div>
+      <h3>Player names</h3>
+      <p class="muted">For players the save leaves unnamed: one per line, the ID the app shows, a comma, then his name.
+        For example <code>2000278175,Yorick Tolley</code>. Names are kept for this career.</p>
+      <textarea id="names-text" rows="5" aria-label="Player names to import"></textarea>
+      <div class="step-actions"><button id="names-import" class="btn">Import names</button>
+        <span id="names-result" class="result" role="status"></span></div>
+      <h3>Competition names</h3>
+      <p class="muted">Saves hold no competition names. Paste lines of <code>database id,name</code> (the format
+        fmsave's --competition-names reads), optionally <code>,nation</code>. Without them, leagues the app can't name
+        show as 'his league'. They apply the next time the app reads a save.</p>
+      <textarea id="cnames-text" rows="5" aria-label="Competition names to import"></textarea>
+      <div class="step-actions"><button id="cnames-import" class="btn">Import competition names</button>
+        <button id="cnames-clear" class="btn">Remove them</button>
+        <span id="cnames-result" class="result" role="status"></span></div>
+      <p id="prefs-result" class="result" role="status"></p>
+      <div class="step-actions">
+        <button id="open-ai" class="btn">AI provider…</button>
+        <button id="prefs-save" class="btn btn-primary">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wizard" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="wizard-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="wizard-title">Set up The Chalkboard</h2>
+        <button id="wizard-close" class="btn btn-quiet">Close</button>
+      </div>
+      <ol class="steps">
+        <li data-step="1">Your saves</li>
+        <li data-step="2">AI provider</li>
+        <li data-step="3">First save</li>
+      </ol>
+
+      <div class="step" data-step="1">
+        <p id="dirs-found"></p>
+        <ul id="dirs-list" class="plain-list"></ul>
+        <p id="dirs-none" class="muted" hidden>No FM27 save folder found. That's fine: you can pick a save file yourself in step 3.</p>
+        <div class="step-actions"><button class="btn btn-primary" data-next="2">Next</button></div>
+      </div>
+
+      <div class="step" data-step="2" hidden>
+        <p>The app works without AI. Add a provider to get AI advice; your key stays in your system's password store.</p>
+        <label class="field">Provider
+          <select id="provider">
+            <option value="groq">Groq (free tier)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="ollama">Ollama (on this computer)</option>
+            <option value="custom">Custom (OpenAI-compatible, e.g. OmniRoute)</option>
+          </select>
+        </label>
+        <label class="field" id="base-url-field" hidden>Base URL
+          <input id="base-url" type="text" placeholder="localhost:20128/v1" autocomplete="off">
+        </label>
+        <label class="field">Model
+          <input id="model" type="text" placeholder="Model name from your provider" autocomplete="off">
+        </label>
+        <label class="field">Model for screenshots (optional)
+          <input id="vision-model" type="text" placeholder="A model that can read images, from the same provider" autocomplete="off">
+        </label>
+        <label class="field">API key
+          <input id="api-key" type="password" placeholder="Paste your API key" autocomplete="off">
+        </label>
+        <p id="key-insecure" class="hint" hidden>Windows' password store wasn't available, so your key is kept in a plain
+          file in your Windows user folder. It never leaves this PC except to your AI provider.</p>
+        <p id="ai-result" class="result" role="status"></p>
+        <div class="step-actions">
+          <button class="btn btn-quiet" data-next="3" id="skip-ai">Skip, use offline</button>
+          <button class="btn" id="test-ai">Save and test</button>
+          <button class="btn btn-primary" data-next="3" id="ai-next">Next</button>
+        </div>
+      </div>
+
+      <div class="step" data-step="3" hidden>
+        <p>Pick the save to read. The app reads a copy; your save is never changed.</p>
+        <ul id="saves-list" class="save-list"></ul>
+        <button class="btn" id="browse-save">Browse for a save…</button>
+        <p id="wizard-load" class="result" role="status"></p>
+        <div class="step-actions"><button class="btn btn-primary" id="finish" disabled>Finish</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
