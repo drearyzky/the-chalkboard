@@ -14,7 +14,7 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
 - Facts about FM come from in-game screens or tests, never guesses. "If people want to play fair they won't use this
   app": hidden values are shown as they are, no fairness switch.
 
-## Save data (fmsave, pinned `>=0.16,<0.18`)
+## Save data (fmsave, pinned `>=0.16,<0.19`)
 - Export tables use hyphens: players, staff, player-season-stats, player-match-stats, team-match-stats, league-tables,
   fixtures, competitions, clubs, training, mentoring, finances, board-requests, player-promises, transfer-offers,
   loan-offers, competition-objectives, managed-clubs, tactics, selections, injuries.
