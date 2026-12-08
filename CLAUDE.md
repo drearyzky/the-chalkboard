@@ -27,7 +27,7 @@ through the `fmsave` CLI (rhiever/fmsave, MIT) and never changes or uploads a sa
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 & ".\dist\The-Chalkboard-Setup-<version>.exe"
 ```
-The build prints `Using fmsave X` (must be ≥ 0.16). Pin: `fmsave>=0.16,<0.18`.
+The build prints `Using fmsave X` (must be ≥ 0.16). Pin: `fmsave>=0.16,<0.19`.
 
 ## Exports from a save
 `powershell -ExecutionPolicy Bypass -File tools\export_checks.ps1 "<save>.fm"` writes JSON tables to
