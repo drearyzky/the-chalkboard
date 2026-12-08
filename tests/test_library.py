@@ -9,7 +9,7 @@ from backroom.library import LoadJobs, db_path_for, list_saves
 from tests.helpers import make_snapshot
 
 
-def wait(jobs, job_id, timeout=5):
+def wait(jobs, job_id, timeout=60):   # CI runners are much slower than a desktop
     end = time.time() + timeout
     while time.time() < end:
         st = jobs.status(job_id)

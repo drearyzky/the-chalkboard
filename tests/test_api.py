@@ -42,7 +42,7 @@ def api(tmp_path):
 
 def load(api, path):
     job = api.start_load(path)["job_id"]
-    for _ in range(500):
+    for _ in range(6000):   # up to 60 s: CI runners are much slower than a desktop
         st = api.load_status(job)
         if st["state"] != "running":
             return st
@@ -296,7 +296,7 @@ def test_get_staff_member(api):
 
 
 def wait_ai(api, jid):
-    for _ in range(500):
+    for _ in range(6000):   # up to 60 s: CI runners are much slower than a desktop
         st = api.ai_status(jid)
         if st["state"] != "running":
             return st
@@ -398,7 +398,7 @@ def papi(tmp_path):
 
 
 def wait_pool(api, jid):
-    for _ in range(500):
+    for _ in range(6000):   # up to 60 s: CI runners are much slower than a desktop
         st = api.pool_status(jid)
         if st["state"] != "running":
             return st
@@ -765,7 +765,7 @@ def test_plain_http_only_for_a_model_on_this_pc_or_home_network(api):
 def test_hand_edited_currency_falls_back_to_pounds(api, tmp_path, raw):
     # review: settings.json is only type-checked; a bad symbol must never reach the page, a NaN rate never crash
     from backroom import money
-    (api._data_dir / "settings.json").write_text(raw)
+    (api._data_dir / "settings.json").write_text(raw, encoding="utf-8")
     assert api.get_state()["prefs"]["currency"] == {"symbol": "£", "rate": 1.0}
     assert money.short(30_000_000) == "£30M"
 
