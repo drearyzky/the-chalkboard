@@ -814,3 +814,11 @@ def test_tours_seen_marked_once_and_reset(api):
 def test_unknown_tour_name_refused(api):
     assert api.mark_tour_seen("../x")["ok"] is False
     assert api.get_state()["prefs"]["tours_seen"] == []
+
+
+def test_hand_edited_tours_seen_with_odd_items_still_starts(api, tmp_path):
+    from backroom.settings import update_settings
+    update_settings(api._data_dir, lambda s: s.tours_seen.extend([{"a": 1}, 5, ["x"], "squad"]))
+    st = api.get_state()
+    assert st["ok"] and st["prefs"]["tours_seen"] == ["squad"]
+    assert api.mark_tour_seen(["squad"]) == {"ok": False, "error": "unknown tour"}

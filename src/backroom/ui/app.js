@@ -1459,7 +1459,6 @@ async function copyPrompt() {
 const FLOOR_IDS = { consistency: "#floor-consistency", important_matches: "#floor-important-matches", professionalism: "#floor-professionalism", pressure: "#floor-pressure", injury_proneness_max: "#floor-injury-proneness" };
 
 async function openSettings() {
-  endTour(false);
   const st = await refreshState();
   const p = state.prefs || {};
   Object.entries(FLOOR_IDS).forEach(([k, id]) => ($(id).value = (p.floors || {})[k] ?? ""));
@@ -1471,6 +1470,7 @@ async function openSettings() {
   $("#colours-note").textContent = st && st.save ? `Colours for ${st.save.club_name}, saved for this club only. They colour your player magnets and the crest.` : "Load a save to set your club's colours. Until then the default colours are used.";
   drawMagnetPreview();
   $("#prefs-result").textContent = "";
+  endTour(false);   // after the awaits: a tab load may have started one meanwhile
   $("#settings").hidden = false;
 }
 
@@ -1542,15 +1542,18 @@ function startTour(view) {
   root.querySelector(".tour-next").addEventListener("click", () => {
     if (tour.i + 1 >= tour.steps.length) endTour(true); else { tour.i += 1; tourStep(); }
   });
-  root.addEventListener("keydown", (e) => {   // keep Tab inside the note
-    if (e.key !== "Tab") return;
-    const [skip, next] = [root.querySelector(".tour-skip"), root.querySelector(".tour-next")];
-    e.preventDefault();
-    (document.activeElement === next ? skip : next).focus();
-  });
+  root.querySelector(".tour-block").addEventListener("mousedown", (e) => e.preventDefault());   // focus stays on the note
+  document.addEventListener("keydown", trapTourTab, true);
   window.addEventListener("resize", placeTour);
   window.addEventListener("scroll", placeTour, true);
   tourStep();
+}
+
+function trapTourTab(e) {   // Tab and Shift+Tab move only between Skip and Next, wherever focus is
+  if (!tour || e.key !== "Tab") return;
+  const [skip, next] = [tour.root.querySelector(".tour-skip"), tour.root.querySelector(".tour-next")];
+  e.preventDefault();
+  (document.activeElement === next ? skip : next).focus();
 }
 
 function tourStep() {
@@ -1587,6 +1590,7 @@ function endTour(markSeen) {
   const { view, root } = tour;
   tour = null;
   root.remove();
+  document.removeEventListener("keydown", trapTourTab, true);
   window.removeEventListener("resize", placeTour);
   window.removeEventListener("scroll", placeTour, true);
   if (!markSeen) return;
@@ -1605,7 +1609,6 @@ function wizardStep(n) {
   if (n === 3) fillSaves();
 }
 async function openWizard(startAt) {
-  endTour(false);
   const st = await api.get_state();
   const found = await api.detect_saves();
   const dirs = found.ok ? found.dirs : [];
@@ -1623,6 +1626,7 @@ async function openWizard(startAt) {
   }
   $("#finish").disabled = !(st.ok && st.save);
   $("#settings").hidden = true;
+  endTour(false);
   $("#wizard").hidden = false;
   wizardStep(startAt || 1);
 }
@@ -1736,9 +1740,9 @@ function wire() {
   });
   $("#settings-close").addEventListener("click", () => ($("#settings").hidden = true));
   $("#open-about").addEventListener("click", async () => {
-    endTour(false);
     const a = await api.about();
     $("#about-body").innerHTML = a.ok ? aboutHtml(a) : esc(a.error);
+    endTour(false);
     $("#about").hidden = false;
   });
   $("#about-close").addEventListener("click", () => ($("#about").hidden = true));
@@ -1821,7 +1825,7 @@ async function start() {
   wire();
   const st = await refreshState();
   if (!st || !st.ok) { $("#load-status").textContent = "Could not read your settings. Restart the app."; return; }
-  if (st.first_run) openWizard(1);
+  if (st.first_run) await openWizard(1);
   show(st.save ? "squad" : "backroom");
 }
 
