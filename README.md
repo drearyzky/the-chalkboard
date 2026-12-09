@@ -62,3 +62,9 @@ See [CODE_SIGNING.md](CODE_SIGNING.md).
 
 ## Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/DATA-POLICY.md](docs/DATA-POLICY.md).
+
+## Support
+The Chalkboard is free, and every feature stays free. If it helps your save, you can buy me a coffee:
+
+- 🇮🇩 [Saweria](https://saweria.co/drearyzky) · [Trakteer](https://trakteer.id/drearyzky)
+- 🌍 [Ko-fi](https://ko-fi.com/drearyzky) 
