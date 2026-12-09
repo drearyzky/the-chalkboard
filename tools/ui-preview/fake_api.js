@@ -178,7 +178,7 @@
       areas: [["Possession_Tactical", 4], ["Goalkeeping", 3.5], ["Attacking_Tactical", 3.5], ["Possession_Technical", 3.5], ["Attacking_Technical", 3], ["Defending_Tactical", 3], ["Set_Pieces", 2.5], ["Defending_Technical", 2.5], ["Fitness", 2]].map(([area, stars]) => ({ area, stars })) }; },
     save_preferences: async () => ({ ok: true }), set_club_colours: async () => ({ ok: true }),
     set_preferred_jobs: async () => ({ ok: true }), save_ai_settings: async () => ({ ok: true }), test_ai: async () => ({ ok: true, message: "Connected: the model replied." }),
-    finish_wizard: async () => ({ ok: true }), pick_save_file: async () => ({ ok: true, path: null }), start_load: async () => ({ ok: true, job_id: "j" }),
+    finish_wizard: async () => ({ ok: true }), mark_tour_seen: async () => ({ ok: true }), reset_tours: async () => ({ ok: true }), pick_save_file: async () => ({ ok: true, path: null }), start_load: async () => ({ ok: true, job_id: "j" }),
     load_status: async () => ({ ok: true, state: "done", club_name: "Northbridge FC" }),
   } };
 })();

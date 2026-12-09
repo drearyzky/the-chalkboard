@@ -472,3 +472,17 @@ ol.targets { margin: 0; padding-left: 20px; }
 
 .about p { margin: 0 0 .7em; }
 .about .selectable { user-select: text; font-family: var(--mono, monospace); }
+
+/* ---------- tab tours: dark overlay, one lit panel, a chalk note ---------- */
+.tour-help { padding: 0 .55em; margin-left: .4em; border-radius: 50%; vertical-align: middle; font-weight: 600; }
+#tour { position: fixed; inset: 0; z-index: 1000; }
+.tour-block { position: absolute; inset: 0; }   /* swallows clicks on the dark area and the lit panel */
+.tour-hole { position: absolute; border-radius: var(--r-l); box-shadow: 0 0 0 200vmax rgba(5, 10, 8, .78);
+  outline: 2px solid var(--accent); outline-offset: 2px; pointer-events: none; transition: all .2s ease; }
+.tour-note { position: absolute; width: min(340px, calc(100vw - 24px)); background: var(--surface); color: var(--text);
+  border: 2px solid var(--accent); border-radius: var(--r-l); padding: 14px 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, .5); }
+.tour-note h3 { margin: 0 0 6px; font: 1.35rem var(--hand); color: var(--accent); }
+.tour-note p { margin: 0; line-height: 1.45; }
+.tour-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.tour-count { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }

@@ -30,11 +30,12 @@ class Settings:
     club_colours: dict = field(default_factory=dict)
     currency: str = "£"          # the symbol the user's game shows
     currency_rate: float = 1.0   # game amount = save amount × this (1 for the user's £ career)
+    tours_seen: list = field(default_factory=list)   # tabs whose tour was finished or skipped
 
 
 _LOCK = threading.RLock()  # pywebview calls the API from several threads
 _TYPES = {"provider": str, "base_url": str, "model": str, "vision_model": str, "first_run_done": bool, "last_save_path": (str, type(None)),
-          "floors": dict, "growth_age": int, "club_colours": dict, "currency": str, "currency_rate": (int, float)}
+          "floors": dict, "growth_age": int, "club_colours": dict, "currency": str, "currency_rate": (int, float), "tours_seen": list}
 
 
 def _read(path: Path) -> str:

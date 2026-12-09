@@ -7,6 +7,10 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
 - App "The Chalkboard: FM Companion"; Python package `backroom`; data folder `%LOCALAPPDATA%\The Chalkboard`.
 - AI tab "Bootroom". Theme: slate board, chalk pitch, players as magnets in club colours, yellow chalk = actions.
 - Installer: `packaging\build.ps1` → `dist\The-Chalkboard-Setup-<version>.exe` (per-user, no admin).
+- Tab tours: a dark overlay with one lit panel and a chalk note, on each tab's first visit with a save loaded. Text
+  and target selectors live in `TOURS` in `app.js` (explain the app only, never FM mechanics). Seen tabs are kept in
+  settings.json `tours_seen`; API `mark_tour_seen(name)` (one of the six tab names) and `reset_tours()` (Settings →
+  Show tips again); the "?" next to each tab heading replays its tour. A step whose panel isn't shown is skipped.
 
 ## Rules
 - The API key never goes into settings.json, logs, JS-visible state, error text or screenshots.

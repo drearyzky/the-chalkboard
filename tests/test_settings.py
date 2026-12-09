@@ -1,5 +1,11 @@
 from backroom.ai.client import PRESETS
-from backroom.settings import Settings, load_settings, make_secret_store, save_settings
+from backroom.settings import (
+    Settings,
+    load_settings,
+    make_secret_store,
+    save_settings,
+    update_settings,
+)
 from tests.helpers import BrokenKeyring, FakeKeyring
 
 
@@ -65,6 +71,7 @@ def test_wrong_types_quarantined(tmp_path):
 
 def test_failed_replace_leaves_no_temp_file(tmp_path, monkeypatch):
     import os
+
     import pytest
     monkeypatch.setattr(os, "replace", lambda a, b: (_ for _ in ()).throw(PermissionError("locked")))
     with pytest.raises(PermissionError):
@@ -74,6 +81,7 @@ def test_failed_replace_leaves_no_temp_file(tmp_path, monkeypatch):
 
 def test_update_settings_under_threads(tmp_path):
     import threading
+
     from backroom.settings import update_settings
 
     def bump(i):
@@ -108,7 +116,7 @@ def test_old_settings_with_show_hidden_load(tmp_path):
 
 
 def test_key_saved_under_the_old_name_is_moved_once():  # renamed from FM27 Backroom to The Chalkboard
-    from backroom.settings import LEGACY_SERVICE, SERVICE, KEY_USER, SecretStore
+    from backroom.settings import KEY_USER, LEGACY_SERVICE, SERVICE, SecretStore
     from tests.helpers import FakeKeyring
     kr = FakeKeyring()
     kr.set_password(LEGACY_SERVICE, KEY_USER, "gsk_old")
@@ -125,3 +133,14 @@ def test_currency_defaults_to_pounds_and_round_trips(tmp_path):
     assert (load_settings(tmp_path).currency, load_settings(tmp_path).currency_rate) == ("€", 1.157)
     (tmp_path / "settings.json").write_text('{"currency": "$", "currency_rate": 2}')   # a whole number is a rate too
     assert load_settings(tmp_path).currency_rate == 2
+
+
+def test_tours_seen_round_trips_and_defaults_empty(tmp_path):
+    assert load_settings(tmp_path).tours_seen == []
+    update_settings(tmp_path, lambda s: s.tours_seen.append("squad"))
+    assert load_settings(tmp_path).tours_seen == ["squad"]
+
+
+def test_tours_seen_of_wrong_type_falls_back(tmp_path):
+    (tmp_path / "settings.json").write_text('{"tours_seen": "squad"}', encoding="utf-8")
+    assert load_settings(tmp_path).tours_seen == []

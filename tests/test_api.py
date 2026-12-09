@@ -801,3 +801,16 @@ def test_about_reports_versions_and_source(api):
     a = api.about()
     assert a["ok"] and a["version"] == version("fm27-backroom") and a["fmsave"] == fmsave.__version__
     assert a["source"] == "https://github.com/drearyzky/the-chalkboard"
+
+
+def test_tours_seen_marked_once_and_reset(api):
+    assert api.get_state()["prefs"]["tours_seen"] == []
+    assert api.mark_tour_seen("squad")["ok"] and api.mark_tour_seen("squad")["ok"]
+    assert api.get_state()["prefs"]["tours_seen"] == ["squad"]
+    assert api.reset_tours()["ok"]
+    assert api.get_state()["prefs"]["tours_seen"] == []
+
+
+def test_unknown_tour_name_refused(api):
+    assert api.mark_tour_seen("../x")["ok"] is False
+    assert api.get_state()["prefs"]["tours_seen"] == []
