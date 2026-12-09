@@ -47,6 +47,12 @@ powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 The installer appears in `dist\`. To run from source: `python -m pip install -e ".[dev]"`, then `python -m backroom`.
 Tests: `python -m pytest -q`.
 
+### Windows warning
+The installer isn't code-signed yet, so Windows may show "Windows protected your PC".
+Click **More info → Run anyway**. The app only reads your save files.
+You can check the download yourself: the SHA-256 hash is listed in each release, and the
+installer is built from this repo's source by GitHub Actions.
+
 ## Credits
 Save reading by [fmsave](https://github.com/rhiever/fmsave) (by Randal, MIT licence).
 
