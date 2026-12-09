@@ -1,7 +1,7 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
+The installer is not code-signed yet. The project's application to the [SignPath Foundation](https://signpath.org)
+was declined in December 2026. The rules below apply once the installer is signed.
 
 ## Team roles
 - Committers and reviewers: [drearyzky](https://github.com/drearyzky)
