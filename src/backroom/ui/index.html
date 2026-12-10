@@ -34,7 +34,7 @@
   <main id="main" class="main">
     <section id="view-squad" class="view" hidden>
       <div class="view-head">
-        <h1>Squad</h1>
+        <h1>Squad</h1><button class="btn btn-quiet tour-help" data-tour="squad" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button>
         <div class="segmented" role="group" aria-label="Squad list">
           <button class="seg is-on" data-team="0">First team</button>
           <button class="seg" data-team="1">B team</button>
@@ -61,14 +61,14 @@
     </section>
 
     <section id="view-matches" class="view" hidden>
-      <div class="view-head"><h1>Matches</h1><p class="muted">First team this season. Team rating is the average of your players' match ratings.</p></div>
+      <div class="view-head"><h1>Matches</h1><button class="btn btn-quiet tour-help" data-tour="matches" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button><p class="muted">First team this season. Team rating is the average of your players' match ratings.</p></div>
       <div class="match-summary" id="match-summary"></div>
       <div class="table-wrap"><table id="match-table" class="grid"></table></div>
       <p id="match-empty" class="empty" hidden></p>
     </section>
     <section id="view-staff" class="view" hidden>
       <div class="view-head">
-        <h1>Staff</h1>
+        <h1>Staff</h1><button class="btn btn-quiet tour-help" data-tour="staff" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button>
         <p class="muted">Star ratings are estimates; they matched FM27 on 111 of 112 checks. Click anyone to see every training area and set their preferred jobs.</p>
       </div>
       <div class="segmented staff-switch" role="group" aria-label="Staff view">
@@ -109,7 +109,7 @@
 
     <section id="view-scouting" class="view" hidden>
       <div class="view-head">
-        <h1>Scouting</h1>
+        <h1>Scouting</h1><button class="btn btn-quiet tour-help" data-tour="scouting" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button>
         <div class="segmented" id="scout-switch" role="tablist"><button class="seg is-on" data-scoutview="search" role="tab">Search</button><button class="seg" data-scoutview="targets" role="tab">Targets</button></div>
         <div class="pool-head"><span id="pool-status" class="muted"></span><button id="pool-read" class="btn">Read all players</button></div>
       </div>
@@ -137,11 +137,11 @@
     </section>
 
     <section id="view-office" class="view" hidden>
-      <div class="view-head"><h1>Office</h1></div>
+      <div class="view-head"><h1>Office</h1><button class="btn btn-quiet tour-help" data-tour="office" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button></div>
       <div id="office"></div>
     </section>
     <section id="view-backroom" class="view" hidden>
-      <div class="view-head"><h1>Bootroom</h1></div>
+      <div class="view-head"><h1>Bootroom</h1><button class="btn btn-quiet tour-help" data-tour="backroom" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button></div>
       <div class="backroom">
         <aside class="br-side">
           <h3>What your staff can see</h3>
@@ -247,6 +247,9 @@
       <div class="step-actions"><button id="cnames-import" class="btn">Import competition names</button>
         <button id="cnames-clear" class="btn">Remove them</button>
         <span id="cnames-result" class="result" role="status"></span></div>
+      <h3>Tips</h3>
+      <p class="muted">The tips show again the next time you open each tab.</p>
+      <div class="step-actions"><button id="tours-reset" class="btn">Show tips again</button></div>
       <p id="prefs-result" class="result" role="status"></p>
       <div class="step-actions">
         <button id="open-ai" class="btn">AI provider…</button>

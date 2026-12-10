@@ -98,12 +98,12 @@ function show(view) {
   document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
   document.querySelectorAll(".rail-item").forEach((b) => b.classList.toggle("is-on", b.dataset.view === view));
   closePanel();
-  if (view === "squad") loadSquad();
-  if (view === "staff") { loadStaff(); if (!$("#coach-grid").hidden) loadCoachGrid(); }
-  if (view === "backroom") loadBackroom();
-  if (view === "scouting") loadScouting();
-  if (view === "matches") loadMatches();
-  if (view === "office") loadOffice();
+  endTour(false);
+  const loads = { squad: loadSquad, staff: loadStaff, backroom: loadBackroom, scouting: loadScouting, matches: loadMatches, office: loadOffice };
+  if (view === "staff" && !$("#coach-grid").hidden) loadCoachGrid();
+  Promise.resolve(loads[view] && loads[view]()).catch(() => {}).then(() => {
+    if (state.view === view && shouldTour(view, (state.prefs && state.prefs.tours_seen) || [], !!state.save, tourBusy())) startTour(view);
+  });
 }
 
 /* ---------- loading a save ---------- */
@@ -509,6 +509,7 @@ function setOfficeBadge(n) {
 
 /* ---------- info panel ---------- */
 function openPanel(title, sub, html) {
+  endTour(false);
   $("#panel-title").innerHTML = `${esc(title)}<div class="panel-sub">${esc(sub)}</div>`;
   $("#panel-body").innerHTML = html;
   $("#panel-body").scrollTop = 0;
@@ -1469,6 +1470,7 @@ async function openSettings() {
   $("#colours-note").textContent = st && st.save ? `Colours for ${st.save.club_name}, saved for this club only. They colour your player magnets and the crest.` : "Load a save to set your club's colours. Until then the default colours are used.";
   drawMagnetPreview();
   $("#prefs-result").textContent = "";
+  endTour(false);   // after the awaits: a tab load may have started one meanwhile
   $("#settings").hidden = false;
 }
 
@@ -1489,6 +1491,112 @@ async function saveSettings() {
   if (state.view === "squad") loadSquad();
   const open = state.panel;                                // re-draw an open panel so new settings apply at once
   if (open) open.kind === "player" ? openPlayer(open.id) : openStaff(open.id);
+}
+
+/* ---------- tab tours ---------- */
+const TOURS = {
+  squad: [
+    { sel: "#view-squad .segmented", title: "Your squads", text: "Switch between your first team, B team, U19, players out on loan, and Planning: a depth chart for this season and the next two." },
+    { sel: "#pitches", title: "Your best XI", text: "Your first-team tactic, filled with your strongest players by role stars: in possession on the left, out of possession on the right." },
+    { sel: "#squad-scroll", title: "Every player", text: "Role stars are the app's own estimate, not a number from the game. Click a player for attributes, development and season stats." },
+  ],
+  matches: [
+    { sel: "#match-summary", title: "Your season so far", text: "First-team results this season at a glance." },
+    { sel: "#view-matches .table-wrap", title: "Every match", text: "Team rating is the average of your players' match ratings. Click a match to see each player's rating, goals and passing." },
+  ],
+  staff: [
+    { sel: "#view-staff .staff-switch", title: "Three views", text: "Your staff, who coaches which training area, and a search for coaches at other clubs or out of work." },
+    { sel: "#staff-own .table-wrap", title: "Coaching stars", text: "Estimates that matched FM27 on 111 of 112 checks. Click anyone to see every training area and set their preferred jobs." },
+  ],
+  scouting: [
+    { sel: "#pool-read", title: "Read every player", text: "The first time, read all players in your save. It takes a while, then searching is instant." },
+    { sel: "#pool-filters", title: "Search", text: "Filter by position, role, stars, age, potential, value and contract. 'Hidden floors' are set in Settings." },
+    { sel: "#scout-switch", title: "Targets", text: "For your weakest starters, the app suggests better players: ideal ones, and realistic ones within your transfer budget and wage room." },
+  ],
+  office: [
+    { sel: "#office", title: "Your desk", text: "Bids, board objectives, promises you've made to players, and board requests, all from your save. The number on the Office tab counts promises due within 30 days or overdue." },
+  ],
+  backroom: [
+    { sel: "#view-backroom .br-side", title: "What your staff see", text: "Tick what the AI may read about your club, or use a quick question." },
+    { sel: "#view-backroom .composer", title: "Ask your staff", text: "Ask anything about your squad, a player or your coaches. You can paste an FM screenshot. It needs an AI key: set one in Settings → AI provider." },
+  ],
+};
+const tourSteps = (view, isShown) => (TOURS[view] || []).filter((s) => isShown(s.sel));
+const shouldTour = (view, seen, hasSave, busy) => hasSave && !busy && view in TOURS && !seen.includes(view);
+const tourBusy = () => ["#wizard", "#settings", "#about", "#info-panel"].some((s) => !$(s).hidden);
+const panelShown = (sel) => { const el = $(sel); return !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0; };
+let tour = null;   // the open tour: { view, steps, i, root }
+
+function startTour(view) {
+  if (tour || !state.save || tourBusy()) return;
+  const steps = tourSteps(view, panelShown);
+  if (!steps.length) return;   // nothing on screen to explain yet: try again on a later visit
+  const root = document.createElement("div");
+  root.id = "tour";
+  root.innerHTML = `<div class="tour-block"></div><div class="tour-hole"></div>
+    <div class="tour-note" role="dialog" aria-modal="true" aria-labelledby="tour-title"><h3 id="tour-title"></h3><p></p>
+    <div class="tour-foot"><span class="tour-count muted small"></span><button class="btn btn-quiet tour-skip">Skip</button><button class="btn btn-primary tour-next">Next</button></div></div>`;
+  document.body.appendChild(root);
+  tour = { view, steps, i: 0, root };
+  root.querySelector(".tour-skip").addEventListener("click", () => endTour(true));
+  root.querySelector(".tour-next").addEventListener("click", () => {
+    if (tour.i + 1 >= tour.steps.length) endTour(true); else { tour.i += 1; tourStep(); }
+  });
+  root.querySelector(".tour-block").addEventListener("mousedown", (e) => e.preventDefault());   // focus stays on the note
+  document.addEventListener("keydown", trapTourTab, true);
+  window.addEventListener("resize", placeTour);
+  window.addEventListener("scroll", placeTour, true);
+  tourStep();
+}
+
+function trapTourTab(e) {   // Tab and Shift+Tab move only between Skip and Next, wherever focus is
+  if (!tour || e.key !== "Tab") return;
+  const [skip, next] = [tour.root.querySelector(".tour-skip"), tour.root.querySelector(".tour-next")];
+  e.preventDefault();
+  (document.activeElement === next ? skip : next).focus();
+}
+
+function tourStep() {
+  const s = tour.steps[tour.i], root = tour.root;
+  root.querySelector("#tour-title").textContent = s.title;
+  root.querySelector(".tour-note p").textContent = s.text;
+  root.querySelector(".tour-count").textContent = `${tour.i + 1} of ${tour.steps.length}`;
+  root.querySelector(".tour-next").textContent = tour.i + 1 >= tour.steps.length ? "Done" : "Next";
+  const el = $(s.sel);
+  if (el) el.scrollIntoView({ block: "nearest" });
+  placeTour();
+  root.querySelector(".tour-next").focus();
+}
+
+function placeTour() {
+  if (!tour) return;
+  const el = $(tour.steps[tour.i].sel);
+  if (!el) return;
+  const pad = 6, gap = 12, vw = window.innerWidth, vh = window.innerHeight;
+  const r = el.getBoundingClientRect();
+  const top = Math.max(0, r.top - pad), left = Math.max(0, r.left - pad);
+  const hole = tour.root.querySelector(".tour-hole"), note = tour.root.querySelector(".tour-note");
+  Object.assign(hole.style, { top: `${top}px`, left: `${left}px`,
+    width: `${Math.min(vw, r.right + pad) - left}px`, height: `${Math.min(vh, r.bottom + pad) - top}px` });
+  const nh = note.offsetHeight, nw = note.offsetWidth;
+  const below = r.bottom + pad + gap, above = r.top - pad - gap - nh;
+  const y = below + nh <= vh ? below : above >= 0 ? above : Math.max(gap, vh - nh - gap);   // tall panel: overlap its bottom
+  note.style.top = `${y}px`;
+  note.style.left = `${Math.min(Math.max(gap, r.left), vw - nw - gap)}px`;
+}
+
+function endTour(markSeen) {
+  if (!tour) return;
+  const { view, root } = tour;
+  tour = null;
+  root.remove();
+  document.removeEventListener("keydown", trapTourTab, true);
+  window.removeEventListener("resize", placeTour);
+  window.removeEventListener("scroll", placeTour, true);
+  if (!markSeen) return;
+  const seen = (state.prefs && state.prefs.tours_seen) || [];
+  if (!seen.includes(view) && state.prefs) state.prefs.tours_seen = [...seen, view];
+  api.mark_tour_seen(view).catch(() => {});
 }
 
 /* ---------- wizard ---------- */
@@ -1518,6 +1626,7 @@ async function openWizard(startAt) {
   }
   $("#finish").disabled = !(st.ok && st.save);
   $("#settings").hidden = true;
+  endTour(false);
   $("#wizard").hidden = false;
   wizardStep(startAt || 1);
 }
@@ -1623,10 +1732,17 @@ function wire() {
   $("#c-search").addEventListener("click", searchCoaches);
   $("#load-save").addEventListener("click", loadFromTopbar);
   $("#open-settings").addEventListener("click", openSettings);
+  document.querySelectorAll(".tour-help").forEach((b) => b.addEventListener("click", () => { endTour(false); startTour(b.dataset.tour); }));
+  $("#tours-reset").addEventListener("click", async () => {
+    const r = await api.reset_tours();
+    if (r.ok && state.prefs) state.prefs.tours_seen = [];
+    $("#prefs-result").textContent = r.ok ? "Done. The tips show again on each tab." : r.error;
+  });
   $("#settings-close").addEventListener("click", () => ($("#settings").hidden = true));
   $("#open-about").addEventListener("click", async () => {
     const a = await api.about();
     $("#about-body").innerHTML = a.ok ? aboutHtml(a) : esc(a.error);
+    endTour(false);
     $("#about").hidden = false;
   });
   $("#about-close").addEventListener("click", () => ($("#about").hidden = true));
@@ -1689,6 +1805,7 @@ function wire() {
   $("#wizard-close").addEventListener("click", closeWizard);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (tour) { endTour(true); return; }   // Esc = Skip
     if (!$("#wizard").hidden) closeWizard();
     else if (!$("#settings").hidden) $("#settings").hidden = true;
     else if (!$("#about").hidden) $("#about").hidden = true;
@@ -1708,7 +1825,7 @@ async function start() {
   wire();
   const st = await refreshState();
   if (!st || !st.ok) { $("#load-status").textContent = "Could not read your settings. Restart the app."; return; }
-  if (st.first_run) openWizard(1);
+  if (st.first_run) await openWizard(1);
   show(st.save ? "squad" : "backroom");
 }
 

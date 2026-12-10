@@ -15,7 +15,7 @@ const props = {};
 const ctx = { console, window: { addEventListener() {} },
   document: { documentElement: { style: { setProperty: (k, v) => { props[k] = v; } } }, querySelector: () => null } };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[1], 'utf8') + '\\n;globalThis.__x = { applyTheme, contrast, tabOf, nextSort, sortRows, SQUAD_COLS, STAFF_COLS, placeMen, band, injuryBand, bestPosition, positionsByStars, rolesAt, attrMarks, renderMessage, poolFilters, poolCountText, pageText, money, POOL_COLS, jobChips, conditionHtml, developmentHtml, ratingCell, statsHtml, matchRowsHtml, magnetColours, matchDetailHtml, poolStatsPane, comparePanelsHtml, ordinal, pizzaSvg, deltaMark, growthHtml, ageingHtml, boardFor, LOAN_COLS, staffSearchCols, chipName, shouldAutoRead, poolNote, matchNote, coachGridHtml, nameFormHtml, importNamesText, competitionNamesText, aboutHtml, statLinesHtml, targetsHtml, planningHtml, stallHtml, caChangeHtml, officeHtml, fitSize, floorValue, state };', ctx);
+vm.runInContext(fs.readFileSync(process.argv[1], 'utf8') + '\\n;globalThis.__x = { applyTheme, contrast, tabOf, nextSort, sortRows, SQUAD_COLS, STAFF_COLS, placeMen, band, injuryBand, bestPosition, positionsByStars, rolesAt, attrMarks, renderMessage, poolFilters, poolCountText, pageText, money, POOL_COLS, jobChips, conditionHtml, developmentHtml, ratingCell, statsHtml, matchRowsHtml, magnetColours, matchDetailHtml, poolStatsPane, comparePanelsHtml, ordinal, pizzaSvg, deltaMark, growthHtml, ageingHtml, boardFor, LOAN_COLS, staffSearchCols, chipName, shouldAutoRead, poolNote, matchNote, coachGridHtml, nameFormHtml, importNamesText, competitionNamesText, aboutHtml, statLinesHtml, targetsHtml, planningHtml, stallHtml, caChangeHtml, officeHtml, fitSize, floorValue, TOURS, tourSteps, shouldTour, state };', ctx);
 const X = ctx.__x;
 """
 
@@ -817,3 +817,21 @@ def test_about_opens_and_closes():
     js = JS.read_text(encoding="utf-8")
     assert all(f'id="{i}"' in html for i in ("open-about", "about", "about-close", "about-body"))
     assert 'api.about()' in js and '$("#about").hidden = true' in js
+
+
+def test_every_tab_has_a_tour_with_spec_text():
+    t = run("console.log(JSON.stringify(Object.fromEntries(Object.entries(X.TOURS).map(([k, v]) => [k, v.length]))));")
+    assert t == {"squad": 3, "matches": 2, "staff": 2, "scouting": 3, "office": 1, "backroom": 2}
+
+
+def test_tour_skips_hidden_panels():
+    got = run("console.log(JSON.stringify(X.tourSteps('squad', (s) => s !== '#pitches').map((s) => s.title)));")
+    assert got == ["Your squads", "Every player"]
+
+
+def test_tour_waits_for_a_save_and_runs_once():
+    got = run("""console.log(JSON.stringify([
+      X.shouldTour('squad', [], false, false), X.shouldTour('squad', [], true, false),
+      X.shouldTour('squad', ['squad'], true, false), X.shouldTour('squad', [], true, true),
+      X.shouldTour('nope', [], true, false)]));""")
+    assert got == [False, True, False, False, False]

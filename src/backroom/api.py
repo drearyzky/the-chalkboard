@@ -32,6 +32,7 @@ from backroom.views import (STAFF_JOBS, targets_view, match_rows, xi_strength, l
                             planning_view, office_view)
 
 log = logging.getLogger(__name__)
+TOUR_NAMES = frozenset({"squad", "matches", "staff", "scouting", "office", "backroom"})   # the UI's tabs
 SAFE_ERRORS = (ValueError, ProviderError)  # our own messages; never contain the key
 
 
@@ -146,7 +147,8 @@ class BackroomApi:
             conn.close()
         colours = s.club_colours.get(str(save["club_id"])) if save else None
         prefs = {"floors": s.floors, "growth_age": s.growth_age, "colours": colours,
-                 "currency": {"symbol": s.currency, "rate": s.currency_rate}}
+                 "currency": {"symbol": s.currency, "rate": s.currency_rate},
+                 "tours_seen": [t for t in s.tours_seen if isinstance(t, str) and t in TOUR_NAMES]}
         return {"ok": True, "first_run": not s.first_run_done, "os": self._os, "prefs": prefs,
                 "settings": {"provider": s.provider, "base_url": s.base_url, "model": s.model,
                              "vision_model": s.vision_model,
@@ -282,6 +284,18 @@ class BackroomApi:
     @_safe
     def finish_wizard(self):
         update_settings(self._data_dir, lambda s: setattr(s, "first_run_done", True))
+        return {"ok": True}
+
+    @_safe
+    def mark_tour_seen(self, name):
+        if not isinstance(name, str) or name not in TOUR_NAMES:
+            return {"ok": False, "error": "unknown tour"}
+        update_settings(self._data_dir, lambda s: None if name in s.tours_seen else s.tours_seen.append(name))
+        return {"ok": True}
+
+    @_safe
+    def reset_tours(self):
+        update_settings(self._data_dir, lambda s: s.tours_seen.clear())
         return {"ok": True}
 
     # -- loading ---------------------------------------------------------
