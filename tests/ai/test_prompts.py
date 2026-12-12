@@ -40,3 +40,24 @@ def test_offers_chip_covers_our_own_bids_too():
     # check 1: asking only about bids for our players made the AI explain "we are the buyer" when there were none
     q = next(c for c in CHIPS if c["id"] == "office_offers")["question"]
     assert "for each of our bids" in q and "hold, raise or walk away" in q
+
+
+def test_system_prompt_says_what_the_numbers_mean():
+    # The AI called professionalism 16 "low", consistency 12 "good" and a 24-year-old "near the end of his prime".
+    assert "1-9 low, 10-14 average, 15-20 high" in SYSTEM          # the bands the app colours by (bandClass in app.js)
+    assert "Injury proneness is the other way round: 1-6 low risk, 7-11 average, 12-20 high risk" in SYSTEM
+
+
+def test_system_prompt_ages_match_the_age_curve():
+    from backroom.metrics.planning import _curve
+    assert "grow until 24, hold their level from 25 to 29 and decline from 30" in SYSTEM
+    assert _curve(24) > 0 and _curve(25) == _curve(29) == 0 and _curve(30) < 0
+
+
+def test_system_prompt_says_how_to_compare_stars():
+    assert "never call a player with fewer stars better" in SYSTEM and "best alternative" in SYSTEM
+
+
+def test_system_prompt_agrees_with_the_data_it_gets():
+    assert "unless the squad plan marks his stars ≈" in SYSTEM   # the plan projects own growth past 24
+    assert "fitness" not in SYSTEM                               # no fitness numbers are ever sent

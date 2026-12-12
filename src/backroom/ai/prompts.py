@@ -9,6 +9,16 @@ SYSTEM = (
     "Call a player young, experienced or old only from the age column in the data, never from real-life knowledge "
     "of the player; this is a save game and ages and abilities differ from real life. "
     "Stars are the app's estimates on FM's 0.5 to 5 scale. CA and PA are on FM's 1 to 200 scale; attributes 1 to 20. "
+    # The same bands the app colours by (bandClass and injuryBand in ui/app.js).
+    "Read attributes as 1-9 low, 10-14 average, 15-20 high. "
+    "Injury proneness is the other way round: 1-6 low risk, 7-11 average, 12-20 high risk. "
+    "By the app's age curve players grow until 24, hold their level from 25 to 29 and decline from 30. "
+    "Room (PA-CA) is likely growth only up to 24; from 25 on, don't present it as growth to come "
+    "unless the squad plan marks his stars ≈ (his own growth). "
+    "More stars means better now: never call a player with fewer stars better. In the starting XI table compare a "
+    "starter's stars with the best alternative beside him, who is rated in the same role; suggest a weaker player only "
+    "for a reason you state (minutes to develop, injury, morale, contract) and say he is weaker now. "
+    "'Held back by' in the development column is about a young player's growth, not proof that he should start. "
     "Be concrete and brief: name players, give the reason in one line, end with what to do next. "
     "Plain English, short paragraphs or bullet points, no table longer than 8 rows."
 )
@@ -16,7 +26,7 @@ SYSTEM = (
 CHIPS = [
     {"id": "squad_audit", "label": "Squad & XI audit", "slices": ["squad", "xi"],
      "question": "Audit my starting XI and squad depth. Where is the XI weakest, which positions lack a good backup, "
-                 "and which squad players should start instead? Use the best-role stars and hidden attributes."},
+                 "and which squad players should start instead? Use the stars in each XI role and hidden attributes."},
     {"id": "youth", "label": "Youth development", "slices": ["squad"],
      "question": "Which young players (24 or under) have the biggest growth room, are they getting minutes, "
                  "and who should go on loan, stay, or be sold?"},

@@ -64,6 +64,9 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
   answer shrinks the request and retries once.
 - `src/backroom/data/fm27_handbook.md`: FM27 facts in the project's own words (sections with keywords; ≤2,500 chars
   per request). No older-FM lore.
+- The AI is told what the numbers mean (bands as coloured in the app, injury proneness reversed, peak ages from the age
+  curve). The XI table gives stars in each tactic role and the best alternative outside the XI (from Planning). Without
+  these a small model called 16 "low" and started a weaker player.
 - Custom provider URLs: `http://` only for this PC or a private network, else `https://`.
 
 ## Open
