@@ -807,9 +807,17 @@ def test_about_box_text():
                '"source": "https://github.com/drearyzky/the-chalkboard"})));')
     assert "version 0.5.0" in html and "version 0.17.3" in html and "https://github.com/drearyzky/the-chalkboard" in html
     assert "Not affiliated with or endorsed by Sports Interactive or SEGA." in html and "AGPL-3.0-or-later" in html
-    assert "<a " not in html                       # shown as text: the webview must not navigate away
+    assert "<a " not in html                       # nothing to link to: no empty "Community" or "Support" line
     unknown = run('console.log(JSON.stringify(X.aboutHtml({"version": "0.5.0", "fmsave": null, "source": "s"})));')
     assert "version unknown" in unknown
+
+
+def test_about_links_open_in_the_browser():
+    html = run('console.log(JSON.stringify(X.aboutHtml({"version": "1", "fmsave": "1", "source": "s", '
+               '"community": [{"name": "Discord", "url": "https://d.example/x"}], '
+               '"donate": [{"name": "Ko-fi", "url": "https://k.example/y"}]})));')
+    assert 'href="https://d.example/x"' in html and ">Discord</a>" in html and ">Ko-fi</a>" in html
+    assert html.count("<a ") == html.count('target="_blank"') == 2   # else the app's own page navigates away
 
 
 def test_about_opens_and_closes():

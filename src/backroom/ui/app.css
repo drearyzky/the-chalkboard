@@ -471,6 +471,7 @@ ol.targets { margin: 0; padding-left: 20px; }
 .chat-shot img { height: 48px; border-radius: 4px; border: 1px solid var(--line); }
 
 .about p { margin: 0 0 .7em; }
+.about a { color: var(--accent); text-underline-offset: 3px; }
 .about .selectable { user-select: text; font-family: var(--mono, monospace); }
 
 /* ---------- tab tours: dark overlay, one lit panel, a chalk note ---------- */

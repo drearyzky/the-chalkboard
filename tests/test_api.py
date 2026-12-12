@@ -801,6 +801,8 @@ def test_about_reports_versions_and_source(api):
     a = api.about()
     assert a["ok"] and a["version"] == version("fm27-backroom") and a["fmsave"] == fmsave.__version__
     assert a["source"] == "https://github.com/drearyzky/the-chalkboard"
+    assert a["community"] == [{"name": "Discord", "url": "https://discord.gg/UB645aQSJf"}]
+    assert [d["name"] for d in a["donate"]] == ["GitHub Sponsors", "Ko-fi", "Saweria", "Trakteer"]
 
 
 def test_tours_seen_marked_once_and_reset(api):
