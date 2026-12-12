@@ -556,6 +556,8 @@ function importNamesText(r) {
 }
 // Plain text, no links: the webview must never navigate away, and the app has no way to open the system browser.
 function aboutHtml(a) {
+  // target=_blank: pywebview opens these in the user's browser instead of replacing the app's page
+  const links = (l) => l.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(" · ");
   return `<p><strong>The Chalkboard: FM Companion</strong> — version ${esc(a.version)}</p>
     <p>Reads your Football Manager 27 save to show your squad, scouting, office and match data. It only reads saves: it
     never changes or uploads them.</p>
@@ -564,7 +566,9 @@ function aboutHtml(a) {
     Credential Manager.</p>
     <p>Not affiliated with or endorsed by Sports Interactive or SEGA. Football Manager is a trademark of Sports
     Interactive.</p>
-    <p>Free software under the GNU AGPL-3.0-or-later. Source: <span class="selectable">${esc(a.source)}</span></p>`;
+    <p>Free software under the GNU AGPL-3.0-or-later. Source: <span class="selectable">${esc(a.source)}</span></p>
+    ${a.community ? `<p>Questions, ideas or feedback: ${links(a.community)}</p>` : ""}
+    ${a.donate ? `<p>The app is free. If it helps your save, you can support it: ${links(a.donate)}</p>` : ""}`;
 }
 function competitionNamesText(r) {
   if (!r.ok) return r.error;

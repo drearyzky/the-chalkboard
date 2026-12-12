@@ -168,7 +168,12 @@ class BackroomApi:
             app = version("fm27-backroom")
         except PackageNotFoundError:
             app = "unknown"
-        return {"ok": True, "version": app, "fmsave": fm, "source": "https://github.com/drearyzky/the-chalkboard"}
+        return {"ok": True, "version": app, "fmsave": fm, "source": "https://github.com/drearyzky/the-chalkboard",
+                "community": [{"name": "Discord", "url": "https://discord.gg/UB645aQSJf"}],
+                "donate": [{"name": "GitHub Sponsors", "url": "https://github.com/sponsors/drearyzky"},
+                           {"name": "Ko-fi", "url": "https://ko-fi.com/drearyzky"},
+                           {"name": "Saweria", "url": "https://saweria.co/drearyzky"},
+                           {"name": "Trakteer", "url": "https://trakteer.id/drearyzky"}]}
 
     @_safe
     def detect_saves(self):
