@@ -117,3 +117,16 @@ def test_release_steps_stop_on_a_failing_command():
 def test_dco_check_skips_merge_commits():
     text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "git rev-list --no-merges" in text
+
+
+def test_this_version_has_release_notes():
+    version = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    notes = (ROOT / "docs" / "releases" / f"v{version}.md").read_text(encoding="utf-8")
+    for heading in ("## What's new", "## Good to know", "## Install or update"):
+        assert heading in notes, heading
+    assert f"The-Chalkboard-Setup-{version}.exe" in notes
+
+
+def test_release_page_uses_the_notes_file():
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "docs/releases/${{ github.ref_name }}.md" in text

@@ -17,6 +17,11 @@ through the `fmsave` CLI (rhiever/fmsave, MIT) and never changes or uploads a sa
 4. A fresh reviewer agent (strongest model, in the background) reviews the whole branch; then one fix pass.
 5. The user builds, installs and checks (✅/❌), then merge to `main` with a version bump in `pyproject.toml` and a
    tag `vX.Y.Z`. Keep `docs/PROJECT-NOTES.md` up to date (public: no career details, names, paths or accounts).
+6. Every version bump comes with release notes in `docs/releases/vX.Y.Z.md`; the Release workflow puts that file on
+   the release page. The user also turns them into videos and posts, so write for FM players who have never seen the
+   app: a bold one-sentence hook, what the app is, then `## What's new` with one `###` block per feature (what it
+   does for the player, where to click), `## Good to know` (honest limits), `## Install or update`. Plain words, only
+   things the app really does, one line per paragraph (GitHub shows line breaks). Model: `docs/releases/v0.6.0.md`.
 - Work on a branch, never directly on `main`. Commit only when the user asks or at the agreed steps above.
 - Commits carry `Signed-off-by:` (`git commit -s`). The user pushes to GitHub; run `python tools\scrub_check.py`
   (with `--deny-list <private deny-list>` when it exists) before every push.
