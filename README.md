@@ -4,6 +4,8 @@ A Windows desktop companion for Football Manager 27. It reads your save and show
 match data on a chalkboard, with an optional AI assistant (the Bootroom). It only reads saves: it never changes or
 uploads them.
 
+**Questions, ideas or feedback? [Join the Discord](https://discord.gg/UB645aQSJf).**
+
 Copyright (C) 2026 drearyzky. This program is free software: you can redistribute it and/or modify it under the
 terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the
 License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE).
@@ -71,4 +73,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/DATA-POLICY.md](docs/DATA-POLIC
 The Chalkboard is free, and every feature stays free. If it helps your save, you can buy me a coffee:
 
 - 🇮🇩 [Saweria](https://saweria.co/drearyzky) · [Trakteer](https://trakteer.id/drearyzky)
-- 🌍 [Ko-fi](https://ko-fi.com/drearyzky) 
+- 🌍 [GitHub Sponsors](https://github.com/sponsors/drearyzky) · [Ko-fi](https://ko-fi.com/drearyzky)
