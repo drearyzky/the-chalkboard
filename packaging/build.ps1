@@ -19,7 +19,7 @@ $py = Join-Path $root ".build-venv\Scripts\python.exe"
 
 Write-Host "Installing the app and PyInstaller into the build environment..."
 & $py -m pip install --quiet --upgrade pip
-& $py -m pip install --quiet --upgrade . "pyinstaller>=6.10,<7"   # --upgrade: newest fmsave the pin allows
+& $py -m pip install --quiet --upgrade . fmsave "pyinstaller>=6.10,<7"   # fmsave named: --upgrade skips dependencies it is not told about
 if ($LASTEXITCODE) { throw "pip install failed (see the lines above)." }
 & $py -c "import fmsave; print('Using fmsave', fmsave.__version__)"
 
