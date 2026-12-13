@@ -111,11 +111,14 @@ class ChatClient:
     def complete(self, messages: list[dict]) -> str:
         raw = self._request("POST", "/chat/completions", {"model": self.model, "messages": messages})
         try:
-            content = json.loads(raw)["choices"][0]["message"]["content"]
+            choice = json.loads(raw)["choices"][0]
+            content = choice["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError):
             raise ProviderError(f"Unexpected AI provider response: {_provider_message(raw)}") from None
         if not isinstance(content, str):
             raise ProviderError("AI provider returned an empty answer")
+        if choice.get("finish_reason") == "length":
+            content += "\n\n(The AI ran out of room and this answer was cut off. Ask for a shorter answer or one part of it.)"
         return content
 
     def list_models(self) -> list[str]:

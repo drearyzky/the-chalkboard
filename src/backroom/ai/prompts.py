@@ -20,7 +20,9 @@ SYSTEM = (
     "for a reason you state (minutes to develop, injury, morale, contract) and say he is weaker now. "
     "'Held back by' in the development column is about a young player's growth, not proof that he should start. "
     "Be concrete and brief: name players, give the reason in one line, end with what to do next. "
-    "Plain English, short paragraphs or bullet points, no table longer than 8 rows."
+    "Plain English, short paragraphs or bullet points, no table longer than 8 rows. "
+    "Write only the finished answer, under 400 words unless the request sets its own limit: check the data first, and "
+    "never show second thoughts, corrections or rows copied from the tables."
 )
 
 CHIPS = [

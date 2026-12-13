@@ -61,3 +61,8 @@ def test_system_prompt_says_how_to_compare_stars():
 def test_system_prompt_agrees_with_the_data_it_gets():
     assert "unless the squad plan marks his stars ≈" in SYSTEM   # the plan projects own growth past 24
     assert "fitness" not in SYSTEM                               # no fitness numbers are ever sent
+
+
+def test_system_prompt_wants_a_short_final_answer():
+    # A real answer argued with itself ("Wait, let me re-read the table") for 6,800 characters and was cut off mid-row.
+    assert "Write only the finished answer" in SYSTEM and "under 400 words" in SYSTEM

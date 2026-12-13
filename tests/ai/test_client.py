@@ -189,3 +189,11 @@ def test_413_too_large_carries_the_limits(server):  # Groq free tier: tokens-per
     with pytest.raises(RequestTooLarge) as e:
         ChatClient(server["url"], "k", "m").complete([])
     assert (e.value.limit, e.value.requested) == (8000, 9033) and "org_1" not in str(e.value)
+
+
+def test_answer_cut_off_by_the_provider_says_so(server):
+    c = ChatClient(server["url"], "k", "m")
+    server["reply"] = (200, {"choices": [{"message": {"content": "| Pat | 18"}, "finish_reason": "length"}]}, {})
+    assert c.complete([]).startswith("| Pat | 18\n\n") and "cut off" in c.complete([])
+    server["reply"] = (200, {"choices": [{"message": {"content": "Done."}, "finish_reason": "stop"}]}, {})
+    assert c.complete([]) == "Done."
