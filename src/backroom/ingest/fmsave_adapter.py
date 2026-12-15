@@ -493,6 +493,7 @@ TOP5_DB_IDS = {11: "Premier League", 67: "La Liga", 32: "Serie A", 16: "Ligue 1"
 # Other competitions the user looked up in FM27 (2026-11-24).
 COMPETITION_DB_IDS = {**TOP5_DB_IDS, 1301394: "Champions League", 1301396: "Europa League",
                       31051584: "Conference League", 1301397: "Super Cup", 90: "Nations League", 1301422: "Copa del Rey",
+                      1301426: "FA Cup",   # confirmed from the board's objectives in FM by the user (2026-12-15)
                       # Missing from the editor list; named from their clubs in the user's save (2026-11-28).
                       43127172: "Serie C", 43127173: "Serie C", 43127174: "Serie C",          # three groups
                       2000112232: "Liga 3", 2000112233: "Liga 3",                          # two groups
@@ -501,7 +502,7 @@ COMPETITION_DB_IDS = {**TOP5_DB_IDS, 1301394: "Champions League", 1301396: "Euro
 
 # Real-world nation of each domestic competition the app names itself; the user's file can add more.
 LEAGUE_NATIONS = {"Premier League": "England", "La Liga": "Spain", "Serie A": "Italy", "Ligue 1": "France",
-                  "Bundesliga": "Germany", "Copa del Rey": "Spain", "Serie C": "Italy", "Liga 3": "Portugal",
+                  "Bundesliga": "Germany", "Copa del Rey": "Spain", "FA Cup": "England", "Serie C": "Italy", "Liga 3": "Portugal",
                   "Campeonato de Portugal": "Portugal", "Belgian Pro League": "Belgium",
                   "Primera Federación": "Spain", "Segunda Federación": "Spain"}
 
