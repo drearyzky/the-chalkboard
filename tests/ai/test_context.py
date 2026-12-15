@@ -410,3 +410,74 @@ def test_office_slice_gives_board_objectives(tmp_path):
                  (sid, '{"kind": "challenge_for_league_title", "kind_code": 2565, "competition_id": 51, "competition": "La Liga"}'))
     text = build_context(conn, sid, {"office"})
     assert "Board objectives this season: Challenge for the league title: La Liga." in text
+
+
+def _xi_line(text, name):
+    return next(l for l in text[text.index("## Starting XI"):].splitlines() if l.startswith(f"| {name} |"))
+
+
+def _xi_world(tmp_path, injuries=()):
+    from datetime import date
+
+    from backroom.metrics.roles import WEIGHTS
+    from backroom.model import XiSlot
+    attrs = {k: 13 for w in WEIGHTS.values() for k in (w if isinstance(w, dict) else {})}
+    worse = {**attrs, "heading": 8, "marking": 8, "tackling": 8, "strength": 8, "jumping_reach": 8, "passing": 18,
+             "vision": 18, "technique": 18}      # his best centre-back role is not the starter's
+    conn = open_db(tmp_path / "s.db")
+    snap = make_snapshot(game_date=date(2026, 11, 29), players=[
+        make_player(id=7, name="Dee Starter", ca=150, attributes=attrs, position_ratings={"DC": 20}),
+        make_player(id=8, name="Sam Second", ca=130, attributes=worse, position_ratings={"DC": 20}),
+        make_player(id=9, name="Tim Third", ca=90, attributes=attrs, position_ratings={"DC": 20}),
+        make_player(id=10, name="Kit Keeper", ca=120, attributes=attrs, position_ratings={"GK": 20}),
+        make_player(id=11, name="Olly Outside", ca=120, attributes=attrs, position_ratings={"AML": 20, "DL": 5}),
+        make_player(id=12, name="Una Unknown", ca=120, attributes={}, position_ratings={"ST": 20})])
+    snap.xi[:] = [XiSlot(slot=0, player_id=10, ip_position="GK", oop_position="GK"),
+                  XiSlot(slot=1, player_id=7, ip_position="DC", oop_position="DC", ip_role="Centre-Back",
+                         oop_role="Centre-Back"),
+                  XiSlot(slot=2, player_id=11, ip_position="DL", oop_position="DL", ip_role="Full-Back",
+                         oop_role="Full-Back"),
+                  XiSlot(slot=3, player_id=12, ip_position="ST", oop_position="ST")]
+    sid = write_snapshot(conn, snap)
+    for pid in injuries:
+        conn.execute("INSERT INTO injuries (snapshot_id, player_id, kind, date) VALUES (?, ?, 'current', '2026-11-20')", (sid, pid))
+    return conn, sid
+
+
+def test_xi_slice_gives_stars_and_the_best_alternative(tmp_path):
+    # Without these the AI compared best-role stars from the squad table and started a weaker player.
+    import json
+
+    from backroom.metrics.roles import best_role, role_at
+    conn, sid = _xi_world(tmp_path)
+    stars, attrs, ratings = {}, {}, {"DC": 20}
+    for name, ca, a in conn.execute("SELECT name, ca, attributes_json FROM players"):
+        attrs[name] = json.loads(a)
+        got = role_at(ca, attrs[name], "DC", 20, "in_possession", "Centre-Back")
+        stars[name] = got and got["stars"]
+    assert best_role(130, attrs["Sam Second"], ratings)["stars"] != stars["Sam Second"]
+    text = build_context(conn, sid, {"xi"})
+    line = _xi_line(text, "Dee Starter")
+    assert f"| DC | Centre-Back | {stars['Dee Starter']} | Sam Second {stars['Sam Second']} |" in line
+    assert "| none |" in _xi_line(text, "Kit Keeper")     # nobody else can play there
+
+
+def test_xi_slice_says_out_of_position_not_unknown(tmp_path):
+    conn, sid = _xi_world(tmp_path)
+    text = build_context(conn, sid, {"xi"})
+    assert _xi_line(text, "Olly Outside").count("out of position") == 2
+    assert "out of position" not in _xi_line(text, "Una Unknown") and "| ? |" in _xi_line(text, "Una Unknown")
+
+
+def test_xi_slice_marks_injured_players(tmp_path):
+    conn, sid = _xi_world(tmp_path, injuries=[8, 10])
+    text = build_context(conn, sid, {"xi"})
+    assert "Sam Second (injured) " in _xi_line(text, "Dee Starter") and "| Kit Keeper (injured) |" in text
+
+
+def test_xi_slice_without_a_position_still_lists_the_player(tmp_path):
+    from backroom.model import XiSlot
+    conn = open_db(tmp_path / "s.db")
+    snap = make_snapshot(players=[make_player(id=7, name="Dee Starter")])
+    snap.xi[:] = [XiSlot(slot=0, player_id=7, ip_position=None, oop_position=None)]
+    assert "| ? |" in _xi_line(build_context(conn, write_snapshot(conn, snap), {"xi"}), "Dee Starter")

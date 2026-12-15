@@ -41,3 +41,61 @@ def test_helper_writes_utf8_whatever_the_windows_code_page(monkeypatch):  # revi
     assert fmsave_entry.main(["info", "x.fm"]) == 0
     out.flush()
     assert out.buffer.getvalue().decode("utf-8").strip() == "Eastmere United"
+
+
+def _week(layout, last_byte):
+    """A weekly training record in `layout`'s shape, with no date and `last_byte` as its final trailer byte."""
+    import struct
+    name = b"Pre-Season - Early"
+    rec = bytearray(layout.week_record_fixed_bytes + len(name))
+    rec[0] = layout.week_lead_byte
+    rec[layout.week_marker_offset] = layout.week_marker_value
+    for day in range(layout.day_block_count):
+        rec[layout.day_blocks_offset + day * layout.day_block_bytes] = layout.day_block_lead_byte
+    struct.pack_into("<I", rec, layout.week_name_offset, len(name))
+    rec[layout.week_name_offset + 4:layout.week_name_offset + 4 + len(name)] = name
+    rec[-1] = last_byte
+    return bytes(rec)
+
+
+def test_stray_byte_after_a_flagged_week_is_stepped_over(monkeypatch):  # FM27 27.2.0, fmsave 0.18.5
+    from fmsave._layouts.fm27_27_2_0 import TRAINING
+    from fmsave.readers import training
+    monkeypatch.setattr(training, "_read_week", training._read_week)
+    fmsave_entry.patch_training()
+    first, second = _week(TRAINING, 1), _week(TRAINING, 0)
+    section = first + b"\x04" + second + b"\x0a"
+    _, end = training._read_week(section, 0, TRAINING, "x.fm")
+    assert end == len(first) + 1
+    week, end = training._read_week(section, end, TRAINING, "x.fm")
+    assert week.schedule_name == "Pre-Season - Early" and end == len(section) - 1
+
+
+def test_weeks_without_the_flag_and_older_layouts_read_as_before(monkeypatch):
+    from fmsave._layouts.fm27_27_0_0 import TRAINING as OLD
+    from fmsave._layouts.fm27_27_2_0 import TRAINING
+    from fmsave.readers import training
+    monkeypatch.setattr(training, "_read_week", training._read_week)
+    fmsave_entry.patch_training()
+    plain = _week(TRAINING, 0)
+    assert training._read_week(plain + b"\x04", 0, TRAINING, "x.fm")[1] == len(plain)
+    old = _week(OLD, 1)
+    assert training._read_week(old + b"\x04", 0, OLD, "x.fm")[1] == len(old)
+
+
+def test_helper_patches_training_once_before_running_fmsave(monkeypatch):
+    from fmsave.readers import training
+    monkeypatch.setattr(training, "_read_week", training._read_week)
+    seen = {}
+    monkeypatch.setattr(fmsave_entry.runpy, "run_module", lambda *a, **k: seen.update(fn=training._read_week))
+    fmsave_entry.main(["info", "x.fm"])
+    fmsave_entry.main(["info", "x.fm"])
+    assert getattr(seen["fn"], "chalkboard", False)
+    assert not getattr(seen["fn"].__wrapped__, "chalkboard", False)
+
+
+def test_patch_does_nothing_when_fmsave_has_changed(monkeypatch):
+    from fmsave.readers import training
+    monkeypatch.delattr(training, "_read_week")
+    fmsave_entry.patch_training()   # no error: plain fmsave runs
+    assert not hasattr(training, "_read_week")

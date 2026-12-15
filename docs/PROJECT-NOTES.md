@@ -18,7 +18,12 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
 - Facts about FM come from in-game screens or tests, never guesses. "If people want to play fair they won't use this
   app": hidden values are shown as they are, no fairness switch.
 
-## Save data (fmsave, pinned `>=0.16,<0.19`)
+## Save data (fmsave, pinned `>=0.18.4,<0.19`: the first version that fully reads saves from FM27 27.2.0, 9 Dec 2026)
+- The app always runs fmsave through `backroom.fmsave_entry` (installed: `chalkboard-fmsave.exe`; from source:
+  `python -m backroom.fmsave_entry`), which patches one reader first. On 27.2.0, a weekly training record whose
+  last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.5 stops there and loses training, coach ticks
+  and mentoring. Measured on one career past pre-season: 40 records with the extra byte, 61 without, all three
+  team blocks read after the fix. Reported in rhiever/fmsave#172; remove `patch_training` once fmsave reads these saves.
 - Export tables use hyphens: players, staff, player-season-stats, player-match-stats, team-match-stats, league-tables,
   fixtures, competitions, clubs, training, mentoring, finances, board-requests, player-promises, transfer-offers,
   loan-offers, competition-objectives, managed-clubs, tactics, selections, injuries.
@@ -64,6 +69,9 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
   answer shrinks the request and retries once.
 - `src/backroom/data/fm27_handbook.md`: FM27 facts in the project's own words (sections with keywords; ≤2,500 chars
   per request). No older-FM lore.
+- The AI is told what the numbers mean (bands as coloured in the app, injury proneness reversed, peak ages from the age
+  curve). The XI table gives stars in each tactic role and the best alternative outside the XI (from Planning). Without
+  these a small model called 16 "low" and started a weaker player.
 - Custom provider URLs: `http://` only for this PC or a private network, else `https://`.
 
 ## Open

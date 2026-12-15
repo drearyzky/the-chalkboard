@@ -4,10 +4,12 @@ Missing values print as "?" so the model can say "unknown" instead of guessing.
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 
 from backroom import money
 from backroom.metrics.coaching import advisable
+from backroom.metrics.roles import COMPETENT
 from backroom.db.store import SHORTLIST_SIZE, read_shortlist
 from backroom.views import (dev_notes, office_items, office_view, planning_view, registration_rows, squad_rows,
                             staff_rows, xi_rows)
@@ -272,6 +274,33 @@ def office_lines(conn: sqlite3.Connection, snapshot_id: int, history: sqlite3.Co
     return out
 
 
+def _xi_lines(conn: sqlite3.Connection, snapshot_id: int, day: str, history: sqlite3.Connection | None) -> list[str]:
+    """Each starter's stars in his tactic role and the best player outside the XI for it, so the AI never has to
+    compare best-role stars across different roles."""
+    from datetime import date
+    injured = {pid for pid, in conn.execute("SELECT player_id FROM injuries WHERE snapshot_id = ? AND kind = 'current'",
+                                            (snapshot_id,))}
+    ratings = {pid: json.loads(r or "{}") for pid, r in conn.execute(
+        "SELECT player_id, position_ratings_json FROM players WHERE snapshot_id = ?", (snapshot_id,))}
+
+    def who(pid, name):
+        return f"{name} (injured)" if name and pid in injured else name
+
+    def stars(x, phase):
+        fam = ratings.get(x["player_id"], {}).get(x[phase])
+        return "out of position" if fam is not None and fam < COMPETENT else x[f"{phase}_stars"]
+    best = {}
+    for r in planning_view(conn, snapshot_id, date.fromisoformat(day), history)["rows"]:
+        b = r["cells"][0]["backup"]
+        for s in r["cells"][0]["starters"]:
+            best[s["player_id"]] = f"{who(b['player_id'], b['name'])} {b['stars']}" if b else "none"
+    return ["One man can be the best alternative for several starters but can fill only one place."] + _table(
+        ["player", "in possession", "role", "stars", "best alternative outside the XI (stars in the same role)",
+         "out of possession", "role", "stars"],
+        [[who(x["player_id"], x["name"]), x["ip"], x["ip_role"], stars(x, "ip"), best.get(x["player_id"]), x["oop"],
+          x["oop_role"], stars(x, "oop")] for x in xi_rows(conn, snapshot_id)])
+
+
 REGISTRATION_LIMIT = 4000
 
 
@@ -330,10 +359,8 @@ def build_context(conn: sqlite3.Connection, snapshot_id: int, slices: set[str], 
              "earlier answers in this chat used another currency.")]
     fixed: list[str] = []
     if "xi" in slices:
-        xi = xi_rows(conn, snapshot_id)
-        fixed += ["", "## Starting XI (role: from the tactic, or the app's guess)"] + _table(
-            ["player", "in possession", "role", "out of possession", "role"],
-            [[x["name"], x["ip"], x["ip_role"], x["oop"], x["oop_role"]] for x in xi])
+        fixed += ["", "## Starting XI (role: from the tactic, or the app's guess; stars: in that role)"] + \
+            _xi_lines(conn, snapshot_id, snap[1], history)
     if "staff" in slices:
         rows = []
         for s in staff_rows(conn, snapshot_id):
