@@ -122,22 +122,10 @@ def test_load_save_reports_fmsave_failure(tmp_path):
         load_save(save, tmp_path / "w", run=broken, cmd=("fmsave",))
 
 
-def test_resolve_fmsave_prefers_path(tmp_path):
-    from backroom.ingest.fmsave_adapter import resolve_fmsave
-    assert resolve_fmsave(which=lambda n: r"C:\x\fmsave.exe", script_dirs=[]) == (r"C:\x\fmsave.exe",)
-
-
-def test_resolve_fmsave_finds_user_scripts_dir(tmp_path):  # Microsoft Store Python: Scripts dir not on PATH
-    from backroom.ingest.fmsave_adapter import resolve_fmsave
-    exe = tmp_path / "fmsave.exe"
-    exe.write_bytes(b"")
-    assert resolve_fmsave(which=lambda n: None, script_dirs=[tmp_path / "missing", tmp_path]) == (str(exe),)
-
-
-def test_resolve_fmsave_falls_back_to_python_module(tmp_path):
+def test_dev_runs_fmsave_through_our_helper():  # the helper patches fmsave before it runs
     import sys
     from backroom.ingest.fmsave_adapter import resolve_fmsave
-    assert resolve_fmsave(which=lambda n: None, script_dirs=[tmp_path]) == (sys.executable, "-m", "fmsave")
+    assert resolve_fmsave() == (sys.executable, "-m", "backroom.fmsave_entry")
 
 
 @pytest.mark.parametrize("code,job", [(22, "set_piece_coach"), (26, "fitness_coach"), (44, "chief_scout"),
@@ -241,7 +229,7 @@ def test_frozen_app_uses_its_own_fmsave_helper():  # installed app: no Python on
     from pathlib import PureWindowsPath
     from backroom.ingest.fmsave_adapter import resolve_fmsave
     exe = PureWindowsPath("C:/Users/a/AppData/Local/Programs/FM27 Backroom/FM27 Backroom.exe")
-    assert resolve_fmsave(which=lambda n: "C:/py/fmsave.exe", script_dirs=[], frozen_exe=exe) == (
+    assert resolve_fmsave(frozen_exe=exe) == (
         str(exe.parent / "chalkboard-fmsave.exe"),)
 
 

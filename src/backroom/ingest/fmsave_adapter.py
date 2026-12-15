@@ -6,10 +6,8 @@ fmsave is driven through its documented CLI (`fmsave info`, `fmsave export ... -
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
-import sysconfig
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -20,18 +18,6 @@ from backroom.model import HiddenAttrs, Injury, MentoringGroup, Player, SaveSnap
 
 
 
-def _script_dirs() -> list[Path]:
-    dirs = []
-    for scheme in (f"{os.name}_user", None):
-        try:
-            path = sysconfig.get_path("scripts", scheme) if scheme else sysconfig.get_path("scripts")
-        except KeyError:
-            continue
-        if path:
-            dirs.append(Path(path))
-    return dirs
-
-
 FMSAVE_HELPER = "chalkboard-fmsave.exe"   # built next to the app's exe by packaging/backroom.spec
 
 
@@ -39,20 +25,13 @@ def _frozen_exe() -> Path | None:
     return Path(sys.executable) if getattr(sys, "frozen", False) else None
 
 
-def resolve_fmsave(which=shutil.which, script_dirs=None, frozen_exe=None) -> tuple[str, ...]:
-    """Find the fmsave command: the installed app's own helper, then PATH, then this Python's Scripts
-    folders, then `python -m fmsave`."""
+def resolve_fmsave(frozen_exe=None) -> tuple[str, ...]:
+    """The fmsave command: the installed app's own helper, or the same helper module from source. Both patch fmsave
+    before it runs (fmsave_entry.patch_training)."""
     frozen_exe = frozen_exe if frozen_exe is not None else _frozen_exe()
     if frozen_exe is not None:
         return (str(frozen_exe.parent / FMSAVE_HELPER),)
-    found = which("fmsave")
-    if found:
-        return (found,)
-    for d in (_script_dirs() if script_dirs is None else script_dirs):
-        for name in ("fmsave.exe", "fmsave"):
-            if (Path(d) / name).is_file():
-                return (str(Path(d) / name),)
-    return (sys.executable, "-m", "fmsave")
+    return (sys.executable, "-m", "backroom.fmsave_entry")
 STAFF_TWENTY_SCALE = {"authority", "adaptability", "working_with_youngsters"}  # the rest are stored 1-100
 # Tactic slot position codes. 10 = MC is inferred from the code pattern (R, L, C per line); fmsave labels it "unknown".
 POSITION_CODES = {0: "GK", 2: "DR", 3: "DL", 4: "DC", 5: "WBR", 6: "WBL", 7: "DM", 8: "MR", 9: "ML", 10: "MC",
