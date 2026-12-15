@@ -23,7 +23,7 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
   `python -m backroom.fmsave_entry`), which patches one reader first. On 27.2.0, a weekly training record whose
   last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.5 stops there and loses training, coach ticks
   and mentoring. Measured on one career past pre-season: 40 records with the extra byte, 61 without, all three
-  team blocks read after the fix. Reported upstream; remove `patch_training` once fmsave reads these saves.
+  team blocks read after the fix. Reported in rhiever/fmsave#172; remove `patch_training` once fmsave reads these saves.
 - Export tables use hyphens: players, staff, player-season-stats, player-match-stats, team-match-stats, league-tables,
   fixtures, competitions, clubs, training, mentoring, finances, board-requests, player-promises, transfer-offers,
   loan-offers, competition-objectives, managed-clubs, tactics, selections, injuries.
