@@ -83,15 +83,19 @@ def test_weeks_without_the_flag_and_older_layouts_read_as_before(monkeypatch):
     assert training._read_week(old + b"\x04", 0, OLD, "x.fm")[1] == len(old)
 
 
-def test_helper_patches_training_once_before_running_fmsave(monkeypatch):
+def test_helper_patches_fmsave_once_before_running_it(monkeypatch):
+    from fmsave._save import Save
     from fmsave.readers import training
+    monkeypatch.setattr(Save, "_fm27_manager_humans_layout", Save._fm27_manager_humans_layout)
     monkeypatch.setattr(training, "_read_week", training._read_week)
     seen = {}
-    monkeypatch.setattr(fmsave_entry.runpy, "run_module", lambda *a, **k: seen.update(fn=training._read_week))
+    monkeypatch.setattr(fmsave_entry.runpy, "run_module", lambda *a, **k: seen.update(
+        training=training._read_week, objectives=Save._fm27_manager_humans_layout))
     fmsave_entry.main(["info", "x.fm"])
     fmsave_entry.main(["info", "x.fm"])
-    assert getattr(seen["fn"], "chalkboard", False)
-    assert not getattr(seen["fn"].__wrapped__, "chalkboard", False)
+    for fn in seen.values():
+        assert getattr(fn, "chalkboard", False)
+        assert not getattr(fn.__wrapped__, "chalkboard", False)
 
 
 def test_patch_does_nothing_when_fmsave_has_changed(monkeypatch):

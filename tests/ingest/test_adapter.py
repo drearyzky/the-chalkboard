@@ -708,8 +708,9 @@ def test_map_objectives_and_morale():
     assert map_objectives(load("competition-objectives"), 99, {}) == []
     base = {"club_uid": 5, "kind": "unknown", "competition_id": 7}   # rows FM's Club Vision table doesn't list
     rows = [{**base, "kind_code": 1287, "audience_code": 1}, {**base, "kind_code": 2567, "audience_code": 2},
-            {**base, "kind_code": 2592, "audience_code": 1}]
-    assert [o["kind_code"] for o in map_objectives(rows, 5, {})] == [2592]
+            {**base, "kind_code": 2592, "audience_code": 1},
+            {**base, "kind": "avoid_relegation", "kind_code": 2596, "audience_code": 2}]   # named: never hidden
+    assert [o["kind_code"] for o in map_objectives(rows, 5, {})] == [2592, 2596]
     rec = dict(load("players")[0], morale="extremely_poor", raw_morale=2)   # the 0.17 shape
     assert (map_player(rec, 1001711).morale, map_player(rec, 1001711).morale_raw) == ("extremely_poor", 2)
     assert map_player(load("players")[0], 1001711).morale is None             # an older export: unknown

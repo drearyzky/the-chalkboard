@@ -25,7 +25,9 @@ $tables = "finances", "transfer-offers", "loan-offers", "player-promises", "boar
 $failed = @()
 foreach ($t in $tables) {
     Write-Host "  $t"
-    $log = & $py -m fmsave export $Save $t --managed-club --format json -o (Join-Path $out "$t.json") 2>&1
+    # The app's own helper reads this one on FM27 27.2.1. Not for the contract tables: its fix would misread them there.
+    $module = if ($t -eq "competition-objectives") { "backroom.fmsave_entry" } else { "fmsave" }
+    $log = & $py -m $module export $Save $t --managed-club --format json -o (Join-Path $out "$t.json") 2>&1
     $log | Out-File -Encoding utf8 (Join-Path $out "$t.log.txt")
     if ($LASTEXITCODE) { $failed += $t }
 }

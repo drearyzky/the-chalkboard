@@ -315,10 +315,11 @@ def map_board_requests(rows: list[dict], club_id: int) -> list[dict]:
 def map_objectives(rows: list[dict], club_id: int, names: dict[int, str]) -> list[dict]:
     """The board's competition objectives for the season (fmsave 0.17 `competition-objectives`; its own competition
     name is always null, so it's named from the competitions list). Left out, as FM's Club Vision table for the
-    season doesn't list them (user's screen, 2026-12-15): audience 2, and code 1287, whose dates span ten years."""
+    season doesn't list them (user's screen, 2026-12-15): unnamed kinds with audience 2 or code 1287."""
     return [{"kind": r.get("kind"), "kind_code": r.get("kind_code"), "competition_id": r.get("competition_id"),
              "competition": names.get(r.get("competition_id"))} for r in rows
-            if r.get("club_uid") == club_id and r.get("audience_code") != 2 and r.get("kind_code") != 1287]
+            if r.get("club_uid") == club_id and not (
+                r.get("kind") == "unknown" and (r.get("audience_code") == 2 or r.get("kind_code") == 1287))]
 
 
 def map_offers(transfers: list[dict], loans: list[dict], club_id: int) -> list[dict]:
