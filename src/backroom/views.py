@@ -1225,7 +1225,11 @@ BOARD_KINDS = {"improve_training_facilities": "Improve training facilities",
 BOARD_STATUS = {"pending": "Waiting for the board", "in_progress": "In progress"}
 PROMISE_SOON_DAYS = 30
 OBJECTIVE_KINDS = {"challenge_for_league_title": "Challenge for the league title",   # fmsave 0.17 kinds seen so far
-                   "reach_latter_stages": "Reach the latter stages", "challenge_for_cup": "Challenge for the cup"}
+                   "reach_latter_stages": "Reach the latter stages", "challenge_for_cup": "Challenge for the cup",
+                   "reach_knockout_stage": "Reach the knockout stage", "be_competitive": "Be competitive",
+                   "avoid_relegation": "Avoid relegation"}
+# Objectives fmsave labels "unknown", matched to the user's Club Vision screen (2026-12-15).
+OBJECTIVE_CODES = {1057: "Be competitive", 2592: "Finish in mid-table"}
 
 
 # Promises fmsave labels "unknown", named from the user's FM27 screens.
@@ -1295,7 +1299,7 @@ def office_view(conn: sqlite3.Connection, snapshot_id: int, today: date) -> dict
          "status_label": BOARD_STATUS.get(b.get("status"), b.get("status") or "?")} for b in items["board"]]
     offers = items["offers"]
     objectives = None if items["objectives"] is None else [
-        {**o, "label": f'{OBJECTIVE_KINDS.get(o.get("kind")) or f"Objective (code {o.get('kind_code')})"}: '
+        {**o, "label": f'{OBJECTIVE_KINDS.get(o.get("kind")) or OBJECTIVE_CODES.get(o.get("kind_code")) or f"Objective (code {o.get('kind_code')})"}: '
                        f'{o.get("competition") or f"competition {o.get('competition_id')}"}'} for o in items["objectives"]]
     return {"promises": promises, "board": board, "objectives": objectives,
             "due": sum(1 for p in promises or [] if p["urgency"] in ("overdue", "soon")),

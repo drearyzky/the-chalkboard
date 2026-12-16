@@ -314,9 +314,11 @@ def map_board_requests(rows: list[dict], club_id: int) -> list[dict]:
 
 def map_objectives(rows: list[dict], club_id: int, names: dict[int, str]) -> list[dict]:
     """The board's competition objectives for the season (fmsave 0.17 `competition-objectives`; its own competition
-    name is always null, so it's named from the competitions list)."""
+    name is always null, so it's named from the competitions list). Left out, as FM's Club Vision table for the
+    season doesn't list them (user's screen, 2026-12-15): audience 2, and code 1287, whose dates span ten years."""
     return [{"kind": r.get("kind"), "kind_code": r.get("kind_code"), "competition_id": r.get("competition_id"),
-             "competition": names.get(r.get("competition_id"))} for r in rows if r.get("club_uid") == club_id]
+             "competition": names.get(r.get("competition_id"))} for r in rows
+            if r.get("club_uid") == club_id and r.get("audience_code") != 2 and r.get("kind_code") != 1287]
 
 
 def map_offers(transfers: list[dict], loans: list[dict], club_id: int) -> list[dict]:
@@ -494,6 +496,7 @@ TOP5_DB_IDS = {11: "Premier League", 67: "La Liga", 32: "Serie A", 16: "Ligue 1"
 COMPETITION_DB_IDS = {**TOP5_DB_IDS, 1301394: "Champions League", 1301396: "Europa League",
                       31051584: "Conference League", 1301397: "Super Cup", 90: "Nations League", 1301422: "Copa del Rey",
                       1301426: "FA Cup",   # confirmed from the board's objectives in FM by the user (2026-12-15)
+                      1301427: "Carabao Cup",   # the one objective left to match on that same screen
                       # Missing from the editor list; named from their clubs in the user's save (2026-11-28).
                       43127172: "Serie C", 43127173: "Serie C", 43127174: "Serie C",          # three groups
                       2000112232: "Liga 3", 2000112233: "Liga 3",                          # two groups
@@ -502,7 +505,8 @@ COMPETITION_DB_IDS = {**TOP5_DB_IDS, 1301394: "Champions League", 1301396: "Euro
 
 # Real-world nation of each domestic competition the app names itself; the user's file can add more.
 LEAGUE_NATIONS = {"Premier League": "England", "La Liga": "Spain", "Serie A": "Italy", "Ligue 1": "France",
-                  "Bundesliga": "Germany", "Copa del Rey": "Spain", "FA Cup": "England", "Serie C": "Italy", "Liga 3": "Portugal",
+                  "Bundesliga": "Germany", "Copa del Rey": "Spain", "FA Cup": "England",
+                  "Carabao Cup": "England", "Serie C": "Italy", "Liga 3": "Portugal",
                   "Campeonato de Portugal": "Portugal", "Belgian Pro League": "Belgium",
                   "Primera Federación": "Spain", "Segunda Federación": "Spain"}
 
