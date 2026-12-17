@@ -4,7 +4,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write      # to create the draft release; no other secrets are used
+  contents: write      # to create the draft release; the only other secret is VT_API_KEY, for the last step
 
 jobs:
   build:
@@ -45,3 +45,10 @@ jobs:
           $exe = "dist\The-Chalkboard-Setup-$v.exe"
           if (-not (Test-Path $exe)) { throw "$exe was not built." }
           gh release create "${{ github.ref_name }}" $exe --draft --title "The Chalkboard $v" --notes-file "docs/releases/${{ github.ref_name }}.md"
+      # A report only: no key, an error or flags never fail the release. The result is in this run's summary.
+      - name: VirusTotal check
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: python tools/virustotal_check.py "dist/The-Chalkboard-Setup-${{ steps.version.outputs.version }}.exe"
