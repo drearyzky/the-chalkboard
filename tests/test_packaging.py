@@ -55,7 +55,7 @@ def test_package_ships_the_handbook():
     assert '"backroom.data" = ["*.json", "*.md"]' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
 
-def test_fmsave_is_pinned_exactly():   # 0.6.4 shipped with a newer fmsave than the one it was tested with
+def test_fmsave_is_pinned_exactly():   # a new fmsave can break our patches between testing and release
     import tomllib
     deps = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
     assert [d for d in deps if d.startswith("fmsave==")]

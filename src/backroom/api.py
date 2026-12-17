@@ -719,21 +719,23 @@ class BackroomApi:
             def read_extra(name, reader):
                 try:
                     extra[name] = reader(save, work, loaded_date)
-                except Exception as e:  # noqa: BLE001 - read again below, then logged
+                except Exception as e:  # noqa: BLE001 - read again below
+                    log.warning("%s read failed, trying once more", name, exc_info=True)
                     extra[name] = e
             side = [threading.Thread(target=read_extra, args=a, daemon=True)
                     for a in (("league", self._season_reader), ("staff", self._staff_reader))]
-            for t in side:
-                t.start()
 
             def read_players():
                 return write_pool(c, sid, self._pool_reader(save, work, club_id, loaded_date),
                                   lambda n: progress(f"Read {n:,} players"))
             c = open_db(db)   # this thread's own connection, on the save the job started with
             try:
+                for t in side:
+                    t.start()
                 try:
                     n = read_players()
                 except Exception:  # noqa: BLE001 - maybe short of memory: once more with nothing else running
+                    log.warning("player read failed, trying once more", exc_info=True)
                     for t in side:
                         t.join()
                     n = read_players()
@@ -753,7 +755,7 @@ class BackroomApi:
                 for name, reader, write in (("league", self._season_reader, write_league_season),
                                             ("staff", self._staff_reader, write_staff_pool)):
                     try:   # optional: the pool is already saved; without these there is no comparison or coach search
-                        rows = extra[name]
+                        rows = extra.pop(name)
                         write(c, sid, reader(save, work, loaded_date) if isinstance(rows, Exception) else rows)
                     except Exception:
                         log.exception("%s read failed", name)

@@ -666,8 +666,9 @@ def test_pool_parts_are_read_side_by_side(tmp_path):
 
 def test_a_pool_part_that_fails_once_is_read_again_alone(tmp_path):   # e.g. the PC ran short of memory for a moment
     import threading
-    from tests.test_comparison import lrow
+
     from backroom.ingest.fmsave_adapter import FmsaveError
+    from tests.test_comparison import lrow
     lock, tries, running, alone = threading.Lock(), {}, [0], {}
 
     def flaky(name, rows):
