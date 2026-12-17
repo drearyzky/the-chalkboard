@@ -22,9 +22,9 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
   app": hidden values are shown as they are, no fairness switch.
 
 ## Save data (fmsave, pinned `==0.18.7`)
-- The pin is exact because we patch fmsave's internals: 0.18.7 came out an hour before the 0.6.4 release
-  was built with an open pin, and our objectives patch (made for 0.18.6, gone since 0.6.5) crashes on 0.18.7. Before raising the pin, load real
-  saves and compare every table.
+- The pin is exact because we patch fmsave's internals: 0.18.7 came out an hour before the 0.6.4 release was built with
+  an open pin, and our objectives patch (made for 0.18.6, gone since 0.6.5) crashes on 0.18.7. Before raising the pin,
+  load real saves and compare every table.
 - The app always runs fmsave through `backroom.fmsave_entry` (installed: `chalkboard-fmsave.exe`; from source:
   `python -m backroom.fmsave_entry`), which patches one reader first. On 27.2.0, a weekly training record whose
   last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.7 stops there and loses training, coach ticks

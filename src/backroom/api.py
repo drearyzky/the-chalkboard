@@ -719,7 +719,7 @@ class BackroomApi:
             def read_extra(name, reader):
                 try:
                     extra[name] = reader(save, work, loaded_date)
-                except Exception as e:  # noqa: BLE001 - read again below
+                except Exception as e:  # read again below
                     log.warning("%s read failed, trying once more", name, exc_info=True)
                     extra[name] = e
             side = [threading.Thread(target=read_extra, args=a, daemon=True)
@@ -734,7 +734,7 @@ class BackroomApi:
                     t.start()
                 try:
                     n = read_players()
-                except Exception:  # noqa: BLE001 - maybe short of memory: once more with nothing else running
+                except Exception:  # maybe short of memory: once more with nothing else running
                     log.warning("player read failed, trying once more", exc_info=True)
                     for t in side:
                         t.join()
