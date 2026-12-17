@@ -1228,8 +1228,8 @@ OBJECTIVE_KINDS = {"challenge_for_league_title": "Challenge for the league title
                    "reach_latter_stages": "Reach the latter stages", "challenge_for_cup": "Challenge for the cup",
                    "reach_knockout_stage": "Reach the knockout stage", "be_competitive": "Be competitive",
                    "avoid_relegation": "Avoid relegation"}
-# Objectives fmsave labels "unknown", matched to the user's Club Vision screen (2026-12-15).
-OBJECTIVE_CODES = {1057: "Be competitive", 2592: "Finish in mid-table"}
+# Objectives fmsave labels "unknown", matched to the user's Club Vision screens (2026-12-15 and 2026-12-17).
+OBJECTIVE_CODES = {1057: "Be competitive", 2567: "Finish in the top half", 2592: "Finish in mid-table"}
 
 
 # Promises fmsave labels "unknown", named from the user's FM27 screens.
