@@ -15,7 +15,7 @@ const props = {};
 const ctx = { console, window: { addEventListener() {} },
   document: { documentElement: { style: { setProperty: (k, v) => { props[k] = v; } } }, querySelector: () => null } };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[1], 'utf8') + '\\n;globalThis.__x = { applyTheme, contrast, tabOf, nextSort, sortRows, SQUAD_COLS, STAFF_COLS, placeMen, band, injuryBand, bestPosition, positionsByStars, rolesAt, attrMarks, renderMessage, poolFilters, poolCountText, pageText, money, POOL_COLS, jobChips, conditionHtml, developmentHtml, ratingCell, statsHtml, matchRowsHtml, magnetColours, matchDetailHtml, poolStatsPane, comparePanelsHtml, ordinal, pizzaSvg, deltaMark, growthHtml, ageingHtml, boardFor, LOAN_COLS, staffSearchCols, chipName, shouldAutoRead, poolNote, matchNote, coachGridHtml, nameFormHtml, importNamesText, competitionNamesText, aboutHtml, statLinesHtml, targetsHtml, planningHtml, stallHtml, caChangeHtml, officeHtml, fitSize, floorValue, TOURS, tourSteps, shouldTour, state };', ctx);
+vm.runInContext(fs.readFileSync(process.argv[1], 'utf8') + '\\n;globalThis.__x = { applyTheme, contrast, tabOf, nextSort, sortRows, SQUAD_COLS, STAFF_COLS, placeMen, band, injuryBand, bestPosition, positionsByStars, rolesAt, attrMarks, renderMessage, poolFilters, poolCountText, pageText, money, POOL_COLS, jobChips, conditionHtml, developmentHtml, ratingCell, statsHtml, matchRowsHtml, magnetColours, matchDetailHtml, poolStatsPane, comparePanelsHtml, ordinal, pizzaSvg, deltaMark, growthHtml, ageingHtml, boardFor, LOAN_COLS, staffSearchCols, chipName, shouldAutoRead, poolNote, matchNote, coachGridHtml, nameFormHtml, importNamesText, competitionNamesText, aboutHtml, statLinesHtml, targetsHtml, planningHtml, stallHtml, caChangeHtml, officeHtml, fitSize, floorValue, TOURS, tourSteps, shouldTour, state, paintLoading, startLoad, setApi: (a) => { api = a; } };', ctx);
 const X = ctx.__x;
 """
 
@@ -843,3 +843,51 @@ def test_tour_waits_for_a_save_and_runs_once():
       X.shouldTour('squad', ['squad'], true, false), X.shouldTour('squad', [], true, true),
       X.shouldTour('nope', [], true, false)]));""")
     assert got == [False, True, False, False, False]
+
+
+LOADING = """
+const els = {};
+const el = (id) => els[id] = els[id] || { id, hidden: id === '#loading' || id === '#coach-grid', textContent: '', style: {}, attrs: {}, cls: new Set(), inert: false, focus() {},
+  setAttribute(k, v) { this.attrs[k] = v; },
+  classList: { add: (c) => el(id).cls.add(c), remove: (...c) => c.forEach((x) => el(id).cls.delete(x)) } };
+ctx.document.querySelector = el;
+ctx.document.body = { children: [el('#main'), el('#wizard'), el('#loading')] };
+ctx.document.activeElement = el('#load-save');
+ctx.setTimeout = (fn) => setImmediate(fn);
+const seen = [];
+const look = () => seen.push([!el('#loading').hidden, el('#main').inert, el('#loading-pct').textContent, el('#loading-cap').textContent]);
+const go = async (api) => {
+  X.setApi(api);
+  let result; try { result = await X.startLoad('x.fm', el('#load-status')); } catch (e) { result = 'threw'; }
+  console.log(JSON.stringify({ result, seen, open: !el('#loading').hidden, inert: el('#main').inert, text: el('#load-status').textContent, bad: el('#load-status').cls.has('bad') }));
+};
+"""
+
+
+def test_loading_screen_paints_percent_and_caption():
+    got = run(LOADING + """
+    X.paintLoading({ percent: 42, message: 'Loading your staff' });
+    console.log(JSON.stringify([el('#loading-pct').textContent, el('#loading-fill').style.width, el('#loading-bar').attrs['aria-valuenow'],
+      el('#loading-cap').textContent]));""")
+    assert got == ["42%", "42%", 42, "Loading your staff\u2026"]
+
+
+def test_loading_screen_follows_the_load_and_closes_on_an_error():
+    got = run(LOADING + """
+    const steps = [{ state: 'running', percent: 9, message: 'Loading your staff' }, { state: 'running', percent: 50, message: 'Loading matches' },
+                   { state: 'error', percent: 50, message: 'unsupported build' }];
+    go({ start_load: async () => ({ ok: true, job_id: 'j' }), load_status: async () => { look(); return steps.shift(); } });""")
+    assert got["seen"] == [[True, True, "0%", "Opening your save\u2026"], [True, True, "9%", "Loading your staff\u2026"],
+                           [True, True, "50%", "Loading matches\u2026"]]
+    assert (got["result"], got["open"], got["inert"]) == (False, False, False)
+    assert got["text"] == "unsupported build" and got["bad"]
+
+
+def test_loading_screen_never_stays_open():
+    refused = run(LOADING + "go({ start_load: async () => ({ ok: false, error: 'no' }) });")
+    assert (refused["result"], refused["open"], refused["inert"], refused["text"]) == (False, False, False, "no")
+    lost = run(LOADING + "go({ start_load: async () => ({ ok: true, job_id: 'j' }), load_status: async () => { throw 1; } });")
+    assert (lost["result"], lost["open"]) == (False, False) and "Lost contact" in lost["text"]
+    broken = run(LOADING + """go({ start_load: async () => ({ ok: true, job_id: 'j' }),
+      load_status: async () => ({ state: 'done', percent: 100, message: 'Loaded', club_name: 'A' }), get_state: async () => { throw 1; } });""")
+    assert (broken["open"], broken["inert"]) == (False, False)

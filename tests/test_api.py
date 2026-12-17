@@ -12,7 +12,7 @@ from backroom.settings import make_secret_store
 from tests.helpers import EXAMPLE_20, FakeKeyring, make_snapshot
 
 
-def fake_loader(path, work):
+def fake_loader(path, work, progress):
     club = "B" if path.name == "b.fm" else "A"
     return make_snapshot(club_id=2 if club == "B" else 1, club_name=club, manager_id=5 if path.name == "m.fm" else None,
                          staff=[Staff(id=3, name="GK", job="goalkeeping_coach", attrs=dict(EXAMPLE_20), squad=0)])
@@ -203,7 +203,7 @@ def test_test_ai_no_key(tmp_path):
 def test_get_squad_includes_full_xi_even_from_b_team(tmp_path):  # a B-team player picked in the first-team XI
     from tests.helpers import make_player
 
-    def loader(path, work):
+    def loader(path, work, progress):
         snap = make_snapshot(players=[make_player(id=7, team_slot=1, name="B-teamer")])
         return snap
     a = BackroomApi(tmp_path, make_secret_store(tmp_path, FakeKeyring()), LoadJobs(tmp_path, loader=loader),

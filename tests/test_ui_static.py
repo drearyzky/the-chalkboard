@@ -227,3 +227,16 @@ def test_topbar_height_is_measured_for_the_squad_box():
 def test_load_message_timer_does_not_wipe_the_background_read_note():
     js = (UI / "app.js").read_text(encoding="utf-8")
     assert 'textContent.startsWith("Loaded")' in js and "autoReadPool();" in js
+
+
+def test_loading_screen_is_a_labelled_dialog_and_escape_leaves_it_alone():
+    html, js = read("index.html"), read("app.js")
+    box = html.split('<div id="loading"')[1].split("<script")[0]
+    for part in ('role="dialog"', 'aria-modal="true"', 'aria-labelledby="loading-title"', 'role="progressbar"', 'aria-live="polite"'):
+        assert part in box, part
+    esc = js.split('if (e.key !== "Escape") return;')[1]
+    assert esc.index('$("#loading").hidden') < esc.index('$("#wizard").hidden')
+
+
+def test_no_tour_opens_behind_the_loading_screen():
+    assert '"#loading"' in read("app.js").split("const tourBusy")[1].split("\n")[0]

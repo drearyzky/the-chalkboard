@@ -36,13 +36,13 @@ def test_db_path_differs_per_save(tmp_path):
 
 
 def test_job_completes(tmp_path):
-    jobs = LoadJobs(tmp_path, loader=lambda p, w: make_snapshot())
+    jobs = LoadJobs(tmp_path, loader=lambda p, w, progress: make_snapshot())
     st = wait(jobs, jobs.start(str(tmp_path / "a.fm")))
     assert st["state"] == "done" and st["snapshot_id"] and st["club_name"] == "Club" and Path(st["db_path"]).exists()
 
 
 def test_job_reports_fmsave_error(tmp_path):
-    def boom(p, w):
+    def boom(p, w, progress):
         raise FmsaveError("unsupported build")
     jobs = LoadJobs(tmp_path, loader=boom)
     st = wait(jobs, jobs.start("a.fm"))
@@ -50,14 +50,14 @@ def test_job_reports_fmsave_error(tmp_path):
 
 
 def test_job_reports_busy_save(tmp_path):
-    def busy(p, w):
+    def busy(p, w, progress):
         raise SaveBusyError("x")
     jobs = LoadJobs(tmp_path, loader=busy)
     assert "FM is saving" in wait(jobs, jobs.start("a.fm"))["message"]
 
 
 def test_unexpected_error_is_named_not_raised(tmp_path):
-    def bad(p, w):
+    def bad(p, w, progress):
         raise KeyError("uid")
     jobs = LoadJobs(tmp_path, loader=bad)
     assert wait(jobs, jobs.start("a.fm"))["message"] == "Could not load this save: KeyError"
@@ -65,7 +65,7 @@ def test_unexpected_error_is_named_not_raised(tmp_path):
 
 def test_second_start_returns_running_job(tmp_path):
     gate = threading.Event()
-    jobs = LoadJobs(tmp_path, loader=lambda p, w: (gate.wait(5), make_snapshot())[1])
+    jobs = LoadJobs(tmp_path, loader=lambda p, w, progress: (gate.wait(5), make_snapshot())[1])
     first = jobs.start("a.fm")
     second = jobs.start("b.fm")
     gate.set()
@@ -74,3 +74,30 @@ def test_second_start_returns_running_job(tmp_path):
 
 def test_unknown_job(tmp_path):
     assert LoadJobs(tmp_path).status("nope") == {"state": "error", "message": "unknown job"}
+
+
+def test_job_shows_the_loaders_progress(tmp_path):
+    told, gate = threading.Event(), threading.Event()
+
+    def loader(p, w, progress):
+        progress(message="Loading your staff")
+        progress(percent=40)
+        told.set()
+        gate.wait(30)
+        return make_snapshot()
+    jobs = LoadJobs(tmp_path, loader=loader)
+    job = jobs.start(str(tmp_path / "a.fm"))
+    assert told.wait(30)
+    st = jobs.status(job)
+    gate.set()
+    assert (st["state"], st["percent"], st["message"]) == ("running", 40, "Loading your staff")
+    assert wait(jobs, job)["percent"] == 100
+
+
+def test_a_new_job_starts_at_zero(tmp_path):
+    gate = threading.Event()
+    jobs = LoadJobs(tmp_path, loader=lambda p, w, progress: (gate.wait(30), make_snapshot())[1])
+    job = jobs.start(str(tmp_path / "a.fm"))
+    st = jobs.status(job)
+    gate.set()
+    assert (st["percent"], st["message"]) == (0, "Opening your save") and wait(jobs, job)["state"] == "done"

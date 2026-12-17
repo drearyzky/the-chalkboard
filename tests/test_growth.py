@@ -122,7 +122,7 @@ def test_a_load_writes_the_shared_history(tmp_path):
     from backroom.library import LoadJobs
     from tests.test_library import wait
     save = tmp_path / "a.fm"; save.write_bytes(b"FM")
-    jobs = LoadJobs(tmp_path, loader=lambda path, work: make_snapshot(manager_id=1, players=[make_player(ca=130)]))
+    jobs = LoadJobs(tmp_path, loader=lambda path, work, progress: make_snapshot(manager_id=1, players=[make_player(ca=130)]))
     assert wait(jobs, jobs.start(str(save)))["state"] == "done"
     import sqlite3
     h = sqlite3.connect(tmp_path / "history.db")
@@ -213,7 +213,7 @@ def test_a_broken_history_file_does_not_stop_a_load(tmp_path):
     from tests.test_library import wait
     (tmp_path / "history.db").write_bytes(b"not a database at all" * 100)
     save = tmp_path / "a.fm"; save.write_bytes(b"FM")
-    jobs = LoadJobs(tmp_path, loader=lambda path, work: make_snapshot(manager_id=1, ))
+    jobs = LoadJobs(tmp_path, loader=lambda path, work, progress: make_snapshot(manager_id=1, ))
     assert wait(jobs, jobs.start(str(save)))["state"] == "done"
 
 

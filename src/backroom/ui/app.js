@@ -107,29 +107,49 @@ function show(view) {
 }
 
 /* ---------- loading a save ---------- */
+function paintLoading(s) {
+  $("#loading-pct").textContent = $("#loading-fill").style.width = `${s.percent}%`;
+  $("#loading-bar").setAttribute("aria-valuenow", s.percent);
+  const caption = `${s.message}…`;
+  if ($("#loading-cap").textContent !== caption) $("#loading-cap").textContent = caption;   // screen readers read each one once
+}
+let focusBeforeLoad = null;
+function showLoading(on) {   // while it shows, nothing behind it can be clicked or reached with the keyboard
+  if (on) focusBeforeLoad = document.activeElement;
+  for (const el of document.body.children) if (el !== $("#loading")) el.inert = on;
+  $("#loading").hidden = !on;
+  if (on) $("#loading").focus(); else if (focusBeforeLoad) focusBeforeLoad.focus();
+}
+
 async function startLoad(path, statusEl) {
-  const res = await api.start_load(path);
-  if (!res.ok) { statusEl.textContent = res.error; return false; }
-  statusEl.textContent = "Reading save… this can take up to a minute.";
+  statusEl.textContent = "";
   statusEl.classList.remove("ok", "bad");
-  return new Promise((resolve) => {
-    const tick = async () => {
-      let s;
+  paintLoading({ percent: 0, message: "Opening your save" });
+  showLoading(true);
+  try {
+    const res = await api.start_load(path);
+    let s = res;
+    while (res.ok) {
       try { s = await api.load_status(res.job_id); } catch (e) { s = { state: "error", message: "Lost contact with the loader. Try again." }; }
-      if (s.state === "running") { setTimeout(tick, 1000); return; }
-      if (s.state === "done") {
-        statusEl.textContent = `Loaded ${s.club_name}.`; statusEl.classList.add("ok");
-        state.poolRows = null; $("#pool-table").innerHTML = ""; $("#pool-count").textContent = "";   // results belonged to the previous save
-        state.coaches = null; $("#coach-table").innerHTML = ""; $("#coach-count").textContent = "";
-        if (!$("#coach-grid").hidden) loadCoachGrid();   // the grid on screen belonged to the previous save
-        await refreshState(); resolve(true);
-        autoReadPool();   // not awaited: the squad shows straight away
-      } else {
-        statusEl.textContent = s.message || s.error || "Could not load this save."; statusEl.classList.add("bad"); resolve(false);
-      }
-    };
-    tick();
-  });
+      if (s.state !== "running") break;
+      paintLoading(s);
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    if (s.state !== "done") {
+      statusEl.textContent = s.message || s.error || "Could not load this save."; statusEl.classList.add("bad");
+      return false;
+    }
+    paintLoading({ percent: 100, message: "Setting up the board" });
+    statusEl.textContent = `Loaded ${s.club_name}.`; statusEl.classList.add("ok");
+    state.poolRows = null; $("#pool-table").innerHTML = ""; $("#pool-count").textContent = "";   // results belonged to the previous save
+    state.coaches = null; $("#coach-table").innerHTML = ""; $("#coach-count").textContent = "";
+    if (!$("#coach-grid").hidden) loadCoachGrid();   // the grid on screen belonged to the previous save
+    await refreshState();
+    autoReadPool();   // not awaited: the squad shows straight away
+    return true;
+  } finally {
+    showLoading(false);
+  }
 }
 
 // A save whose players haven't been read for its game date gets them read in the background after loading.
@@ -1527,7 +1547,7 @@ const TOURS = {
 };
 const tourSteps = (view, isShown) => (TOURS[view] || []).filter((s) => isShown(s.sel));
 const shouldTour = (view, seen, hasSave, busy) => hasSave && !busy && view in TOURS && !seen.includes(view);
-const tourBusy = () => ["#wizard", "#settings", "#about", "#info-panel"].some((s) => !$(s).hidden);
+const tourBusy = () => ["#loading", "#wizard", "#settings", "#about", "#info-panel"].some((s) => !$(s).hidden);
 const panelShown = (sel) => { const el = $(sel); return !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0; };
 let tour = null;   // the open tour: { view, steps, i, root }
 
@@ -1809,6 +1829,7 @@ function wire() {
   $("#wizard-close").addEventListener("click", closeWizard);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (!$("#loading").hidden) return;   // a load can't be cancelled, and the wizard behind it stays
     if (tour) { endTour(true); return; }   // Esc = Skip
     if (!$("#wizard").hidden) closeWizard();
     else if (!$("#settings").hidden) $("#settings").hidden = true;
