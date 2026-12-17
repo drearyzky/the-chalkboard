@@ -58,7 +58,7 @@ class LoadJobs:
             if self._running and self._jobs[self._running]["state"] == "running":
                 return self._running
             job_id = uuid.uuid4().hex
-            self._jobs[job_id] = {"state": "running", "message": "Reading save…", "snapshot_id": None,
+            self._jobs[job_id] = {"state": "running", "message": "Opening your save", "percent": 0, "snapshot_id": None,
                                   "db_path": None, "club_name": None}
             self._running = job_id
         threading.Thread(target=self._run, args=(job_id, save_path), daemon=True).start()
@@ -69,13 +69,15 @@ class LoadJobs:
             job = self._jobs.get(job_id)
             return dict(job) if job else {"state": "error", "message": "unknown job"}
 
-    def _finish(self, job_id: str, **update) -> None:
+    def _update(self, job_id: str, **update) -> None:
         with self._lock:
             self._jobs[job_id].update(update)
 
     def _run(self, job_id: str, save_path: str) -> None:
         try:
-            snap = self.loader(Path(save_path), self.data_dir / "work")
+            snap = self.loader(Path(save_path), self.data_dir / "work",
+                               progress=lambda **update: self._update(job_id, **update))
+            self._update(job_id, message="Setting up the board")
             db = db_path_for(self.data_dir, Path(save_path))
             db.parent.mkdir(parents=True, exist_ok=True)
             conn = open_db(db)
@@ -98,13 +100,13 @@ class LoadJobs:
                         conn.close()
             except sqlite3.Error:
                 pass
-            self._finish(job_id, state="done", message="Loaded", snapshot_id=sid, db_path=str(db),
+            self._update(job_id, state="done", message="Loaded", percent=100, snapshot_id=sid, db_path=str(db),
                          club_name=snap.club_name)
         except SaveBusyError:
-            self._finish(job_id, state="error", message="FM is saving this file right now; try again in a moment")
+            self._update(job_id, state="error", message="FM is saving this file right now; try again in a moment")
         except SaveMissingError:
-            self._finish(job_id, state="error", message="That save file can't be found any more. Pick it again with Load save.")
+            self._update(job_id, state="error", message="That save file can't be found any more. Pick it again with Load save.")
         except FmsaveError as e:
-            self._finish(job_id, state="error", message=str(e))
+            self._update(job_id, state="error", message=str(e))
         except Exception as e:  # never let the thread die silently
-            self._finish(job_id, state="error", message=f"Could not load this save: {type(e).__name__}")
+            self._update(job_id, state="error", message=f"Could not load this save: {type(e).__name__}")
