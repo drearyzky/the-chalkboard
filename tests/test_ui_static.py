@@ -240,3 +240,7 @@ def test_loading_screen_is_a_labelled_dialog_and_escape_leaves_it_alone():
 
 def test_no_tour_opens_behind_the_loading_screen():
     assert '"#loading"' in read("app.js").split("const tourBusy")[1].split("\n")[0]
+
+
+def test_background_read_says_the_app_is_ready():
+    assert "You can use the app now." in read("app.js").split("async function autoReadPool")[1].split("\n}")[0]

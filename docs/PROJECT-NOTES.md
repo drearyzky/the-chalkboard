@@ -21,23 +21,27 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
 - Facts about FM come from in-game screens or tests, never guesses. "If people want to play fair they won't use this
   app": hidden values are shown as they are, no fairness switch.
 
-## Save data (fmsave, pinned `>=0.18.6,<0.19`: the first version that reads saves from FM27 27.2.1)
+## Save data (fmsave, pinned `==0.18.7`)
+- The pin is exact because we patch fmsave's internals: 0.18.7 came out an hour before the 0.6.4 release was built with
+  an open pin, and our objectives patch (made for 0.18.6, gone since 0.6.5) crashes on 0.18.7. Before raising the pin,
+  load real saves and compare every table.
 - The app always runs fmsave through `backroom.fmsave_entry` (installed: `chalkboard-fmsave.exe`; from source:
-  `python -m backroom.fmsave_entry`), which patches two readers first. On 27.2.0, a weekly training record whose
-  last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.6 stops there and loses training, coach ticks
+  `python -m backroom.fmsave_entry`), which patches one reader first. On 27.2.0, a weekly training record whose
+  last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.7 stops there and loses training, coach ticks
   and mentoring. Measured on one career past pre-season: 40 records with the extra byte, 61 without, all three
   team blocks read after the fix. Reported in rhiever/fmsave#172; remove `patch_training` once fmsave reads these saves.
   Two 27.2.1 saves from another career read without the patch.
-  And fmsave 0.18.6 refuses `competition-objectives` on 27.2.1 (its list of known builds stops at 27.2.0; the
-  section schemas are the same); remove `patch_objectives` once it reads them.
 - `competition-objectives` keeps kinds it can't name as `unknown` with a `kind_code`. Matched to Club Vision: 1057 = be
   competitive, 2567 = finish in the top half, 2592 = finish in mid-table. Not on that screen, so left out: unnamed
   kinds with audience 2, and code 1287.
 - A load is 20 fmsave runs, and each run opens the save again (about 160 to 470 MB of memory each). `_read_tables` runs
   up to 4 at once (half the logical processors if fewer) and retries a failed table once, alone. Measured 2026-12-17 on
-  one PC: 86 s to 36-40 s and 162 s to 68-90 s, with identical data (FM closed). With FM open the
-  user's 8 GB PC took over 3 minutes against under 1; not compared with 0.6.3, cause not measured (memory is likely). The loading screen counts finished steps; its caption is
-  the earliest step still running.
+  one PC: 86 s to 36-40 s and 162 s to 68-90 s, with identical data (FM closed). With FM open on
+  an 8 GB PC the same bigger save took 73-97 s with 4 at once and 109-128 s with 2, so 4 stays. The loading screen
+  counts finished steps; its caption is the earliest step still running.
+- After a load, `start_pool` reads all players, every player's league season and every club's staff side by side (three
+  fmsave runs at once, each on its own copy), then writes them one after another. A part that fails is read once more,
+  alone.
 - Export tables use hyphens: players, staff, player-season-stats, player-match-stats, team-match-stats, league-tables,
   fixtures, competitions, clubs, training, mentoring, finances, board-requests, player-promises, transfer-offers,
   loan-offers, competition-objectives, managed-clubs, tactics, selections, injuries.

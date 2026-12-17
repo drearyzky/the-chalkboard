@@ -639,6 +639,79 @@ def test_pool_read_records_our_loanees_for_growth(tmp_path):
     assert "season_growth" in a.get_pool_player(77)
 
 
+def _reading_api(tmp_path, players, season, staff):
+    return BackroomApi(tmp_path, make_secret_store(tmp_path, FakeKeyring()), LoadJobs(tmp_path, loader=fake_loader),
+                       os_name="Windows", home=PureWindowsPath("C:/Users/a"), env={}, chat_factory=FakeChat,
+                       pool_reader=players, season_reader=season, staff_reader=staff)
+
+
+def test_pool_parts_are_read_side_by_side(tmp_path):
+    import threading
+    meet = threading.Barrier(3, timeout=30)   # breaks unless all three reads are running at the same time
+
+    def players(path, work_dir, club_id, expected_date):
+        meet.wait()
+        yield from _pool_rows()
+
+    def other(path, work_dir, expected_date):
+        meet.wait()
+        assert threading.current_thread().daemon   # closing the app must not wait for it
+        return []
+    a = _reading_api(tmp_path, players, other, other)
+    load(a, "C:/saves/a.fm")
+    st = wait_pool(a, a.start_pool()["job_id"])
+    assert (st["state"], st["result"]) == ("done", 3)
+    assert not meet.broken
+
+
+def test_a_pool_part_that_fails_once_is_read_again_alone(tmp_path):   # e.g. the PC ran short of memory for a moment
+    import threading
+
+    from backroom.ingest.fmsave_adapter import FmsaveError
+    from tests.test_comparison import lrow
+    lock, tries, running, alone = threading.Lock(), {}, [0], {}
+
+    def flaky(name, rows):
+        with lock:
+            tries[name] = tries.get(name, 0) + 1
+            running[0] += 1
+            alone[name] = running[0] == 1
+        try:
+            time.sleep(0.05)
+            if tries[name] == 1:
+                raise FmsaveError("out of memory")
+            return rows
+        finally:
+            with lock:
+                running[0] -= 1
+
+    def players(path, work_dir, club_id, expected_date):
+        yield from flaky("players", _pool_rows())
+    a = _reading_api(tmp_path, players, lambda *x: flaky("league", [lrow(1)]), lambda *x: flaky("staff", []))
+    load(a, "C:/saves/a.fm")
+    st = wait_pool(a, a.start_pool()["job_id"])
+    assert (st["state"], st["result"]) == ("done", 3) and a.get_pool()["league_count"] == 1
+    assert tries == {"players": 2, "league": 2, "staff": 2} and all(alone.values())
+
+
+def test_a_failed_pool_read_ends_only_when_every_part_has(tmp_path):   # so Read again never piles up more runs
+    from backroom.ingest.fmsave_adapter import FmsaveError
+    ended = []
+
+    def players(path, work_dir, club_id, expected_date):
+        raise FmsaveError("players failed")
+        yield
+
+    def slow(*a):
+        time.sleep(0.3)
+        ended.append(1)
+        return []
+    a = _reading_api(tmp_path, players, slow, slow)
+    load(a, "C:/saves/a.fm")
+    st = wait_pool(a, a.start_pool()["job_id"])
+    assert st["state"] == "error" and "players failed" in st["error"] and len(ended) == 2
+
+
 def test_coach_grid_round_trip(api):
     load(api, "C:/saves/m.fm")
     g = api.get_coach_grid()

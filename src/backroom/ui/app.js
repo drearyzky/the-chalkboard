@@ -169,7 +169,7 @@ async function autoReadPool() {
     p = await api.get_pool();
   }
   if (!shouldAutoRead(p)) return;
-  $("#load-status").textContent = "Reading all players in the background for Scouting, the top-5 comparison and coach search…";
+  $("#load-status").textContent = "You can use the app now. All players are still being read for Scouting, the top-5 comparison and coach search…";
   await readPool();
   $("#load-status").textContent = "";
 }
