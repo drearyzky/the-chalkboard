@@ -7,6 +7,7 @@ because pywebview exposes public attributes to the page.
 import functools
 import logging
 import sqlite3
+import threading
 from datetime import date
 import re
 from collections.abc import Mapping
@@ -713,10 +714,29 @@ class BackroomApi:
 
         def job(progress):
             progress("Reading all players…")
+            extra = {}   # league stats and staff, read while the players are; only this thread writes to the database
+
+            def read_extra(name, reader):
+                try:
+                    extra[name] = reader(save, work, loaded_date)
+                except Exception as e:  # noqa: BLE001 - read again below, then logged
+                    extra[name] = e
+            side = [threading.Thread(target=read_extra, args=a, daemon=True)
+                    for a in (("league", self._season_reader), ("staff", self._staff_reader))]
+            for t in side:
+                t.start()
+
+            def read_players():
+                return write_pool(c, sid, self._pool_reader(save, work, club_id, loaded_date),
+                                  lambda n: progress(f"Read {n:,} players"))
             c = open_db(db)   # this thread's own connection, on the save the job started with
             try:
-                n = write_pool(c, sid, self._pool_reader(save, work, club_id, loaded_date),
-                               lambda n: progress(f"Read {n:,} players"))
+                try:
+                    n = read_players()
+                except Exception:  # noqa: BLE001 - maybe short of memory: once more with nothing else running
+                    for t in side:
+                        t.join()
+                    n = read_players()
                 try:   # our players out on loan: recorded so their attribute changes can be followed
                     mgr = c.execute("SELECT manager_id FROM snapshots WHERE id = ?", (sid,)).fetchone()[0]
                     hist = open_history(self._data_dir)
@@ -727,16 +747,16 @@ class BackroomApi:
                         hist.close()
                 except sqlite3.Error:
                     log.exception("loan history write failed")
-                progress("Reading league stats for the top-5 comparison…")
-                try:   # optional: the pool is already saved; without these there is no comparison or G−xG column
-                    write_league_season(c, sid, self._season_reader(save, work, loaded_date))
-                except Exception:
-                    log.exception("league season read failed")
-                progress("Reading every club's staff for the coach search…")
-                try:   # optional, like the season stats
-                    write_staff_pool(c, sid, self._staff_reader(save, work, loaded_date))
-                except Exception:
-                    log.exception("staff read failed")
+                progress("Reading league stats and every club's staff…")
+                for t in side:
+                    t.join()
+                for name, reader, write in (("league", self._season_reader, write_league_season),
+                                            ("staff", self._staff_reader, write_staff_pool)):
+                    try:   # optional: the pool is already saved; without these there is no comparison or coach search
+                        rows = extra[name]
+                        write(c, sid, reader(save, work, loaded_date) if isinstance(rows, Exception) else rows)
+                    except Exception:
+                        log.exception("%s read failed", name)
                 return n
             finally:
                 c.close()
