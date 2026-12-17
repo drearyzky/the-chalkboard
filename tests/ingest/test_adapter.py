@@ -714,3 +714,79 @@ def test_map_objectives_and_morale():
     rec = dict(load("players")[0], morale="extremely_poor", raw_morale=2)   # the 0.17 shape
     assert (map_player(rec, 1001711).morale, map_player(rec, 1001711).morale_raw) == ("extremely_poor", 2)
     assert map_player(load("players")[0], 1001711).morale is None             # an older export: unknown
+
+
+# ---- reading tables side by side, with progress ---------------------------------------------------------------------
+
+class Watched:
+    """A stand-in fmsave that notes how many runs overlap; `fail` says which runs fail, given (args, nth call of that table)."""
+    def __init__(self, fail=lambda args, nth: False):
+        import threading
+        self.calls, self.seen, self.now, self.peak, self.alone = [], {}, 0, 0, {}
+        self.fail, self.lock, self.real = fail, threading.Lock(), fake_fmsave([])
+
+    def __call__(self, args, **kw):
+        import time
+        import types
+        table = args[3] if args[1] == "export" else "info"
+        with self.lock:
+            self.now += 1
+            self.peak = max(self.peak, self.now)
+            self.seen[table] = nth = self.seen.get(table, 0) + 1
+            self.calls.append(args)
+            self.alone[table] = self.now == 1
+        try:
+            time.sleep(0.02)
+            if self.fail(args, nth):
+                return types.SimpleNamespace(returncode=1, stdout="", stderr=f"{table} failed")
+            return self.real(args, **kw)
+        finally:
+            with self.lock:
+                self.now -= 1
+
+
+def _load(tmp_path, run, **kw):
+    save = tmp_path / "a.fm"
+    save.write_bytes(b"FM")
+    return load_save(save, tmp_path / "work", run=run, cmd=("fmsave",), **kw)
+
+
+@pytest.mark.parametrize("cpus, low, high", [(8, 2, 4), (64, 2, 4), (4, 2, 2), (1, 1, 1), (None, 1, 1)])
+def test_load_save_runs_a_few_exports_at_once(tmp_path, monkeypatch, cpus, low, high):
+    monkeypatch.setattr("backroom.ingest.fmsave_adapter.os.cpu_count", lambda: cpus)
+    run = Watched()
+    _load(tmp_path, run)
+    assert low <= run.peak <= high
+
+
+def test_failed_tables_are_retried_alone(tmp_path, monkeypatch):   # e.g. the PC ran short of memory for a moment
+    monkeypatch.setattr("backroom.ingest.fmsave_adapter.os.cpu_count", lambda: 8)
+    run = Watched(lambda args, nth: nth == 1 and ("injuries" in args or "finances" in args))
+    snap, usual = _load(tmp_path, run), _load(tmp_path, fake_fmsave([]))
+    assert usual.injuries and usual.budget
+    assert (snap.injuries, snap.budget) == (usual.injuries, usual.budget)
+    assert run.seen["injuries"] == run.seen["finances"] == 2 and run.alone["injuries"] and run.alone["finances"]
+
+
+def test_a_failed_players_table_stops_the_load(tmp_path):
+    with pytest.raises(FmsaveError, match="players failed"):
+        _load(tmp_path, Watched(lambda args, nth: "players" in args))
+    assert list((tmp_path / "work").glob("*.fm")) == []
+
+
+def test_team_stats_fall_back_to_our_club(tmp_path):
+    run = Watched(lambda args, nth: "team-match-stats" in args and "--all" in args)
+    assert len(_load(tmp_path, run).matches) == 3
+    assert "--managed-club" in [c for c in run.calls if "team-match-stats" in c][-1]
+
+
+def test_load_save_reports_real_progress(tmp_path):
+    updates = []
+    _load(tmp_path, Watched(), progress=lambda **u: updates.append(u))
+    percents = [u["percent"] for u in updates if "percent" in u]
+    messages = [u["message"] for u in updates if "message" in u]
+    assert percents == sorted(percents) and len(percents) == 20 and 90 < percents[-1] < 100
+    assert messages[0] == "Opening your save" and set(messages) == {
+        "Opening your save", "Loading all your players", "Loading your staff", "Loading season stats",
+        "Loading tactics and line-ups", "Loading matches", "Loading injuries", "Loading finances", "Loading training",
+        "Loading promises", "Loading the board's plans", "Loading transfer offers", "Loading mentoring groups"}

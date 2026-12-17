@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from pathlib import Path
 
@@ -373,84 +374,136 @@ def map_finances(rows: list[dict], club_id: int) -> dict | None:
     return {"month": r["month"], "transfer_budget": r.get("transfer_budget_remaining") or 0, "wage_room": max(0, room)}
 
 
-def load_save(path: Path, work_dir: Path, run=subprocess.run, cmd: tuple[str, ...] | None = None) -> SaveSnapshot:
+# What a load reads once the club is known: table, scope, and the loading screen's caption.
+LOAD_TABLES = (
+    ("players", "--managed-club", "Loading all your players"),
+    ("staff", "--managed-club", "Loading your staff"),
+    ("player-season-stats", "--managed-club", "Loading season stats"),
+    ("tactics", "--managed-club", "Loading tactics and line-ups"),
+    ("selections", "--managed-club", "Loading tactics and line-ups"),
+    ("team-match-stats", "--all", "Loading matches"),   # every team's rows (~4 MB), so opponents' xG is there too
+    ("fixtures", "--managed-club", "Loading matches"),
+    ("player-match-stats", "--managed-club", "Loading matches"),
+    ("competitions", "--all", "Loading matches"),
+    ("injuries", "--managed-club", "Loading injuries"),
+    ("finances", "--managed-club", "Loading finances"),
+    ("training", "--managed-club", "Loading training"),
+    ("player-promises", "--managed-club", "Loading promises"),
+    ("board-requests", "--managed-club", "Loading the board's plans"),
+    ("competition-objectives", "--managed-club", "Loading the board's plans"),
+    ("transfer-offers", "--managed-club", "Loading transfer offers"),
+    ("loan-offers", "--managed-club", "Loading transfer offers"),
+    ("mentoring", "--managed-club", "Loading mentoring groups"),
+)
+LOAD_STEPS = len(LOAD_TABLES) + 3   # plus: copy and info, managed clubs, writing the database
+
+
+def _read_tables(run, cmd, copy: Path, out_dir: Path, progress) -> dict[str, list[dict] | Exception]:
+    """Every table's rows, or the error that stopped it. Each fmsave run opens the save again, so a few run at once; one
+    run takes up to ~470 MB, hence at most 4. A failed table gets a second try with nothing else running."""
+    def read(table, scope, caption):
+        progress(message=caption)
+        try:
+            return _export(run, cmd, copy, table, out_dir, scope)
+        except (FmsaveError, ValueError, OSError) as e:
+            return e
+
+    found = {}
+    with ThreadPoolExecutor(max(1, min(4, (os.cpu_count() or 1) // 2))) as pool:   # leaving it waits for every run
+        runs = {pool.submit(read, *row): row[0] for row in LOAD_TABLES}
+        for done in as_completed(runs):
+            found[runs[done]] = done.result()
+            progress(percent=100 * (len(found) + 2) // LOAD_STEPS)
+    for table, scope, caption in LOAD_TABLES:
+        if isinstance(found[table], Exception):
+            found[table] = read(table, "--managed-club" if table == "team-match-stats" else scope, caption)
+    return found
+
+
+def load_save(path: Path, work_dir: Path, run=subprocess.run, cmd: tuple[str, ...] | None = None,
+              progress=lambda **update: None) -> SaveSnapshot:
+    """`progress` gets message=... when a step starts (from worker threads too) and percent=... when one ends."""
     cmd = cmd or resolve_fmsave()
+    progress(message="Opening your save")
     _clear_old_copies(Path(work_dir))
     copy = safe_copy(Path(path), Path(work_dir))
     try:
         with tempfile.TemporaryDirectory(dir=work_dir) as tmp:
             tmp = Path(tmp)
             game_date, build = parse_info(_run(run, [*cmd, "info", str(copy)]))
+            progress(percent=100 // LOAD_STEPS)
             managed = _export(run, cmd, copy, "managed-clubs", tmp)
+            progress(percent=200 // LOAD_STEPS)
             if not managed:
                 raise FmsaveError("no managed club found in this save")
             club_id, club_name = managed[0]["club_uid"], managed[0].get("club_name") or "?"
-            player_recs = _export(run, cmd, copy, "players", tmp)
+            tables = _read_tables(run, cmd, copy, tmp, progress)
+
+            def table(name):
+                if isinstance(tables[name], Exception):
+                    raise tables[name]
+                return tables[name]
+
+            player_recs = table("players")
             players = [map_player(r, club_id) for r in player_recs]
             team_squads = {r.get("team_id"): squad_of(r.get("team_slot"), r.get("team_club_name"))
                            for r in player_recs if r.get("club_uid") == club_id and r.get("team_id") is not None}
-            staff_recs = _export(run, cmd, copy, "staff", tmp)
+            staff_recs = table("staff")
             manager_id = human_manager_id(staff_recs, club_id)
             staff = [map_staff(r, team_squads) for r in staff_recs if keep_staff(r)]
             try:
-                season_recs = _export(run, cmd, copy, "player-season-stats", tmp)
+                season_recs = table("player-season-stats")
                 usage = competitive_minutes(season_recs, [p.id for p in players])
                 season = map_season(season_recs)
             except (FmsaveError, ValueError):
                 usage, season = {}, []
             players = [_with_usage(p, usage.get(p.id)) for p in players]
             try:
-                tactics = _export(run, cmd, copy, "tactics", tmp)
-                xi = map_xi(_export(run, cmd, copy, "selections", tmp), tactics)
+                tactics = table("tactics")
+                xi = map_xi(table("selections"), tactics)
                 first = [t for t in tactics if t.get("team_slot") == 0]
                 tactic_name = first[0].get("name") if first else None
             except (FmsaveError, ValueError):
                 xi, tactic_name = [], None
             names: dict[int, str] = {}   # competition names, also for the board's objectives
             try:   # Matches view; a save still loads without them
-                try:   # every team's rows (~4 MB, ~5 s) so opponents' xG is there too
-                    team_rows = _export(run, cmd, copy, "team-match-stats", tmp, scope="--all")
-                except (FmsaveError, ValueError):
-                    team_rows = _export(run, cmd, copy, "team-match-stats", tmp)
-                matches = map_matches(_export(run, cmd, copy, "fixtures", tmp), team_rows,
-                                      _export(run, cmd, copy, "player-match-stats", tmp), club_id)
+                matches = map_matches(table("fixtures"), table("team-match-stats"), table("player-match-stats"), club_id)
                 try:
-                    names = competition_names(_export(run, cmd, copy, "competitions", tmp, scope="--all"))
+                    names = competition_names(table("competitions"))
                 except (FmsaveError, ValueError):
                     names = {}
                 matches = [{**m, "competition": names.get(m["competition_id"])} for m in matches]
             except (FmsaveError, ValueError):
                 matches = []
             try:   # Condition tab; a save still loads if fmsave cannot read injuries
-                injuries = [map_injury(r) for r in _export(run, cmd, copy, "injuries", tmp) if r.get("player_uid")]
+                injuries = [map_injury(r) for r in table("injuries") if r.get("player_uid")]
             except (FmsaveError, ValueError):
                 injuries = []
             try:   # Targets page: realistic signings; a save still loads without it
-                budget = map_finances(_export(run, cmd, copy, "finances", tmp), club_id)
+                budget = map_finances(table("finances"), club_id)
             except (FmsaveError, ValueError, TypeError, AttributeError):
                 budget = None
             try:   # Staff → Assignments: FM's own coach ticks (fmsave 0.16+); a save still loads without them
-                coach_assignments = map_coach_assignments(_export(run, cmd, copy, "training", tmp), club_id)
+                coach_assignments = map_coach_assignments(table("training"), club_id)
             except (FmsaveError, ValueError, TypeError, AttributeError):
                 coach_assignments = None
             office = {}
-            for key, table, mapper in (("promises", "player-promises", map_promises),
-                                       ("board", "board-requests", map_board_requests)):
+            for key, name, mapper in (("promises", "player-promises", map_promises),
+                                      ("board", "board-requests", map_board_requests)):
                 try:   # Office tab (fmsave 0.16+); a save still loads without it
-                    office[key] = mapper(_export(run, cmd, copy, table, tmp), club_id)
+                    office[key] = mapper(table(name), club_id)
                 except (FmsaveError, ValueError, TypeError, AttributeError):
                     office[key] = None
             try:   # fmsave 0.17+
-                office["objectives"] = map_objectives(_export(run, cmd, copy, "competition-objectives", tmp), club_id, names)
+                office["objectives"] = map_objectives(table("competition-objectives"), club_id, names)
             except (FmsaveError, ValueError, TypeError, AttributeError):
                 office["objectives"] = None
             try:
-                office["offers"] = map_offers(_export(run, cmd, copy, "transfer-offers", tmp),
-                                              _export(run, cmd, copy, "loan-offers", tmp), club_id)
+                office["offers"] = map_offers(table("transfer-offers"), table("loan-offers"), club_id)
             except (FmsaveError, ValueError, TypeError, AttributeError):
                 office["offers"] = None
             try:   # Development tab: who is mentoring whom; a save still loads without it
-                mentoring = map_mentoring(_export(run, cmd, copy, "mentoring", tmp), club_id)
+                mentoring = map_mentoring(table("mentoring"), club_id)
             except (FmsaveError, ValueError, TypeError, AttributeError):
                 mentoring = None
     finally:
