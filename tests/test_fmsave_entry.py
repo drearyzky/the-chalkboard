@@ -83,15 +83,19 @@ def test_weeks_without_the_flag_and_older_layouts_read_as_before(monkeypatch):
     assert training._read_week(old + b"\x04", 0, OLD, "x.fm")[1] == len(old)
 
 
-def test_helper_patches_training_once_before_running_fmsave(monkeypatch):
+def test_helper_patches_fmsave_once_before_running_it(monkeypatch):
+    from fmsave._save import Save
     from fmsave.readers import training
+    monkeypatch.setattr(Save, "_fm27_manager_humans_layout", Save._fm27_manager_humans_layout)
     monkeypatch.setattr(training, "_read_week", training._read_week)
     seen = {}
-    monkeypatch.setattr(fmsave_entry.runpy, "run_module", lambda *a, **k: seen.update(fn=training._read_week))
+    monkeypatch.setattr(fmsave_entry.runpy, "run_module", lambda *a, **k: seen.update(
+        training=training._read_week, objectives=Save._fm27_manager_humans_layout))
     fmsave_entry.main(["info", "x.fm"])
     fmsave_entry.main(["info", "x.fm"])
-    assert getattr(seen["fn"], "chalkboard", False)
-    assert not getattr(seen["fn"].__wrapped__, "chalkboard", False)
+    for fn in seen.values():
+        assert getattr(fn, "chalkboard", False)
+        assert not getattr(fn.__wrapped__, "chalkboard", False)
 
 
 def test_patch_does_nothing_when_fmsave_has_changed(monkeypatch):
@@ -99,3 +103,28 @@ def test_patch_does_nothing_when_fmsave_has_changed(monkeypatch):
     monkeypatch.delattr(training, "_read_week")
     fmsave_entry.patch_training()   # no error: plain fmsave runs
     assert not hasattr(training, "_read_week")
+
+
+def _humans_layout(build, schema=24):
+    """What fmsave's Save answers for the manager section of a save written by `build`."""
+    from types import SimpleNamespace
+
+    from fmsave._save import HUMANS_SECTION, Save
+    info = SimpleNamespace(game="FM27", build=build, section_schemas={HUMANS_SECTION: schema})
+    return Save._fm27_manager_humans_layout(SimpleNamespace(_info=info))
+
+
+def test_objectives_read_on_27_2_1(monkeypatch):   # fmsave 0.18.6 lists 27.2.0 there but not 27.2.1
+    from fmsave._save import Save
+    monkeypatch.setattr(Save, "_fm27_manager_humans_layout", Save._fm27_manager_humans_layout)
+    fmsave_entry.patch_objectives()
+    assert _humans_layout("27.2.1+2536568") == _humans_layout("27.2.0+2531741") is not None
+    assert _humans_layout("27.2.1+2536568", schema=25) is None   # another shape: still refused
+    assert _humans_layout("27.9.9+1") is None
+
+
+def test_objectives_patch_does_nothing_when_fmsave_has_changed(monkeypatch):
+    from fmsave._save import Save
+    monkeypatch.delattr(Save, "_fm27_manager_humans_layout")
+    fmsave_entry.patch_objectives()
+    assert not hasattr(Save, "_fm27_manager_humans_layout")

@@ -165,3 +165,14 @@ def test_objectives_in_words(tmp_path):
     (tmp_path / "old").mkdir()
     conn2, sid2 = _save(tmp_path / "old", {"promises": [], "board": [], "offers": []})   # a load before 0.17
     assert office_view(conn2, sid2, TODAY)["objectives"] is None
+
+
+def test_objectives_fmsave_has_no_name_for_are_named_by_code(tmp_path):   # fmsave 0.18.6 keeps them as "unknown"
+    objectives = [{"kind": "unknown", "kind_code": 1057, "competition_id": 662, "competition": "Carabao Cup"},
+                  {"kind": "unknown", "kind_code": 2592, "competition_id": 7, "competition": "Premier League"},
+                  {"kind": "unknown", "kind_code": 2567, "competition_id": 7, "competition": "Premier League"},
+                  {"kind": "be_competitive", "kind_code": 1825, "competition_id": 3, "competition": "FA Cup"}]
+    conn, sid = _save(tmp_path, {"promises": [], "board": [], "offers": [], "objectives": objectives})
+    assert [o["label"] for o in office_view(conn, sid, TODAY)["objectives"]] == [
+        "Be competitive: Carabao Cup", "Finish in mid-table: Premier League", "Finish in the top half: Premier League",
+        "Be competitive: FA Cup"]

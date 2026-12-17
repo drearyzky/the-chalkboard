@@ -18,12 +18,17 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
 - Facts about FM come from in-game screens or tests, never guesses. "If people want to play fair they won't use this
   app": hidden values are shown as they are, no fairness switch.
 
-## Save data (fmsave, pinned `>=0.18.4,<0.19`: the first version that fully reads saves from FM27 27.2.0, 9 Dec 2026)
+## Save data (fmsave, pinned `>=0.18.6,<0.19`: the first version that reads saves from FM27 27.2.1)
 - The app always runs fmsave through `backroom.fmsave_entry` (installed: `chalkboard-fmsave.exe`; from source:
-  `python -m backroom.fmsave_entry`), which patches one reader first. On 27.2.0, a weekly training record whose
-  last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.5 stops there and loses training, coach ticks
+  `python -m backroom.fmsave_entry`), which patches two readers first. On 27.2.0, a weekly training record whose
+  last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.6 stops there and loses training, coach ticks
   and mentoring. Measured on one career past pre-season: 40 records with the extra byte, 61 without, all three
   team blocks read after the fix. Reported in rhiever/fmsave#172; remove `patch_training` once fmsave reads these saves.
+  And fmsave 0.18.6 refuses `competition-objectives` on 27.2.1 (its list of known builds stops at 27.2.0; the
+  section schemas are the same); remove `patch_objectives` once it reads them.
+- `competition-objectives` keeps kinds it can't name as `unknown` with a `kind_code`. Matched to Club Vision: 1057 = be
+  competitive, 2567 = finish in the top half, 2592 = finish in mid-table. Not on that screen, so left out: unnamed
+  kinds with audience 2, and code 1287.
 - Export tables use hyphens: players, staff, player-season-stats, player-match-stats, team-match-stats, league-tables,
   fixtures, competitions, clubs, training, mentoring, finances, board-requests, player-promises, transfer-offers,
   loan-offers, competition-objectives, managed-clubs, tactics, selections, injuries.
