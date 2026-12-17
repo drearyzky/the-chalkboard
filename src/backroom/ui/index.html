@@ -320,6 +320,14 @@
     </div>
   </div>
 
+  <div id="loading" class="loading" role="dialog" aria-modal="true" aria-labelledby="loading-title" tabindex="-1" hidden>
+    <div class="loading-box">
+      <div class="loading-head"><h2 id="loading-title">Loading game</h2><span id="loading-pct">0%</span></div>
+      <div id="loading-bar" class="loading-bar" role="progressbar" aria-labelledby="loading-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-fill"></div></div>
+      <p id="loading-cap" aria-live="polite"></p>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 // Preview-only fake of BackroomApi with fictional data. Not shipped.
 (function () {
+  const loadCaptions = ["Opening your save", "Loading all your players", "Loading your staff", "Loading matches", "Loading the board's plans", "Setting up the board"];
+  let loadStep = 0;
   const P = (id, name, ts, ip, oop, ca, pa, age, extra = {}) => ({ id, name, age, team_slot: ts, positions: [ip || "MC"], accomplished: [], ca, pa,
     dev_gap: age < 24 && pa > ca ? pa - ca : null, consistency: 13, important_matches: 12, injury_proneness: 8, professionalism: 14, pressure: 12,
     floors: true, contract_end: "2029-06-30", apps: 0, minutes: 0, in_xi: !!ip && ts === 0, xi_ip: ts === 0 ? ip : null, xi_oop: ts === 0 ? oop : null, ...extra });
@@ -178,7 +180,9 @@
       areas: [["Possession_Tactical", 4], ["Goalkeeping", 3.5], ["Attacking_Tactical", 3.5], ["Possession_Technical", 3.5], ["Attacking_Technical", 3], ["Defending_Tactical", 3], ["Set_Pieces", 2.5], ["Defending_Technical", 2.5], ["Fitness", 2]].map(([area, stars]) => ({ area, stars })) }; },
     save_preferences: async () => ({ ok: true }), set_club_colours: async () => ({ ok: true }),
     set_preferred_jobs: async () => ({ ok: true }), save_ai_settings: async () => ({ ok: true }), test_ai: async () => ({ ok: true, message: "Connected: the model replied." }),
-    finish_wizard: async () => ({ ok: true }), mark_tour_seen: async () => ({ ok: true }), reset_tours: async () => ({ ok: true }), pick_save_file: async () => ({ ok: true, path: null }), start_load: async () => ({ ok: true, job_id: "j" }),
-    load_status: async () => ({ ok: true, state: "done", club_name: "Northbridge FC" }),
+    finish_wizard: async () => ({ ok: true }), mark_tour_seen: async () => ({ ok: true }), reset_tours: async () => ({ ok: true }), pick_save_file: async () => ({ ok: true, path: "C:/saves/Northbridge.fm" }), start_load: async () => { loadStep = 0; return { ok: true, job_id: "j" }; },
+    load_status: async () => { const i = loadStep++; return i < 3 * loadCaptions.length
+      ? { ok: true, state: "running", percent: Math.floor(i / 3 / loadCaptions.length * 100), message: loadCaptions[Math.floor(i / 3)] }
+      : { ok: true, state: "done", percent: 100, message: "Loaded", club_name: "Northbridge FC" }; },
   } };
 })();
