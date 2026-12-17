@@ -31,7 +31,8 @@ opens the save again. Four at once took 44 s, six took 37 s. One run uses roughl
 - The keyboard can't reach the app behind it. Screen readers get the percentage and the caption. Reduced motion is respected.
 
 ## Captions
-The caption names a step that is really running (the one started last).
+The caption names a step that is really running: of those running, the one started first. (First written as "started
+last"; four steps start together, so the first three captions would never be seen.)
 
 | Step | Caption |
 |---|---|

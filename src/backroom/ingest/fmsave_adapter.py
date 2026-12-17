@@ -401,8 +401,7 @@ LOAD_STEPS = len(LOAD_TABLES) + 3   # plus: copy and info, managed clubs, writin
 def _read_tables(run, cmd, copy: Path, out_dir: Path, progress) -> dict[str, list[dict] | Exception]:
     """Every table's rows, or the error that stopped it. Each fmsave run opens the save again, so a few run at once; one
     run takes up to ~470 MB, hence at most 4. A failed table gets a second try with nothing else running."""
-    def read(table, scope, caption):
-        progress(message=caption)
+    def read(table, scope):
         try:
             return _export(run, cmd, copy, table, out_dir, scope)
         except (FmsaveError, ValueError, OSError) as e:
@@ -410,19 +409,24 @@ def _read_tables(run, cmd, copy: Path, out_dir: Path, progress) -> dict[str, lis
 
     found = {}
     with ThreadPoolExecutor(max(1, min(4, (os.cpu_count() or 1) // 2))) as pool:   # leaving it waits for every run
-        runs = {pool.submit(read, *row): row[0] for row in LOAD_TABLES}
+        runs = {pool.submit(read, table, scope): table for table, scope, _ in LOAD_TABLES}
+        progress(message=LOAD_TABLES[0][2])
         for done in as_completed(runs):
             found[runs[done]] = done.result()
             progress(percent=100 * (len(found) + 2) // LOAD_STEPS)
+            waiting = [caption for table, _, caption in LOAD_TABLES if table not in found]
+            if waiting:   # runs start in order, so the first unfinished one is running
+                progress(message=waiting[0])
     for table, scope, caption in LOAD_TABLES:
         if isinstance(found[table], Exception):
-            found[table] = read(table, "--managed-club" if table == "team-match-stats" else scope, caption)
+            progress(message=caption)
+            found[table] = read(table, "--managed-club" if table == "team-match-stats" else scope)
     return found
 
 
 def load_save(path: Path, work_dir: Path, run=subprocess.run, cmd: tuple[str, ...] | None = None,
               progress=lambda **update: None) -> SaveSnapshot:
-    """`progress` gets message=... when a step starts (from worker threads too) and percent=... when one ends."""
+    """`progress` gets message=... to name a step that is running and percent=... when one ends."""
     cmd = cmd or resolve_fmsave()
     progress(message="Opening your save")
     _clear_old_copies(Path(work_dir))

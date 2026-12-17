@@ -786,7 +786,29 @@ def test_load_save_reports_real_progress(tmp_path):
     percents = [u["percent"] for u in updates if "percent" in u]
     messages = [u["message"] for u in updates if "message" in u]
     assert percents == sorted(percents) and len(percents) == 20 and 90 < percents[-1] < 100
-    assert messages[0] == "Opening your save" and set(messages) == {
+    assert messages[:2] == ["Opening your save", "Loading all your players"] and set(messages) <= {
         "Opening your save", "Loading all your players", "Loading your staff", "Loading season stats",
         "Loading tactics and line-ups", "Loading matches", "Loading injuries", "Loading finances", "Loading training",
         "Loading promises", "Loading the board's plans", "Loading transfer offers", "Loading mentoring groups"}
+
+
+def test_caption_stays_on_the_earliest_step_still_running(tmp_path, monkeypatch):
+    import threading
+    monkeypatch.setattr("backroom.ingest.fmsave_adapter.os.cpu_count", lambda: 8)
+    others, seen, messages, real = threading.Event(), [], [], fake_fmsave([])
+
+    def run(args, **kw):
+        if "players" in args:
+            assert others.wait(30)   # the players' step outlasts five later ones
+        return real(args, **kw)
+
+    def progress(**u):
+        if "message" in u:
+            messages.append(u["message"])
+        else:
+            seen.append(u["percent"])
+            if len(seen) == 7:
+                assert messages[-1] == "Loading all your players"
+                others.set()
+    _load(tmp_path, run, progress=progress)
+    assert messages[-1] != "Loading all your players"
