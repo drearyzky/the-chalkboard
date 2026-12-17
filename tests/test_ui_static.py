@@ -236,3 +236,7 @@ def test_loading_screen_is_a_labelled_dialog_and_escape_leaves_it_alone():
         assert part in box, part
     esc = js.split('if (e.key !== "Escape") return;')[1]
     assert esc.index('$("#loading").hidden') < esc.index('$("#wizard").hidden')
+
+
+def test_no_tour_opens_behind_the_loading_screen():
+    assert '"#loading"' in read("app.js").split("const tourBusy")[1].split("\n")[0]

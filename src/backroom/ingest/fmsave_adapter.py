@@ -5,11 +5,12 @@ fmsave is driven through its documented CLI (`fmsave info`, `fmsave export ... -
 
 import json
 import os
+import queue
 import re
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import threading
 from datetime import date
 from pathlib import Path
 
@@ -404,23 +405,36 @@ def _read_tables(run, cmd, copy: Path, out_dir: Path, progress) -> dict[str, lis
     def read(table, scope):
         try:
             return _export(run, cmd, copy, table, out_dir, scope)
-        except (FmsaveError, ValueError, OSError) as e:
+        except Exception as e:  # handed to load_save, which knows what each table may fail with
             return e
 
-    found = {}
-    with ThreadPoolExecutor(max(1, min(4, (os.cpu_count() or 1) // 2))) as pool:   # leaving it waits for every run
-        runs = {pool.submit(read, table, scope): table for table, scope, _ in LOAD_TABLES}
-        progress(message=LOAD_TABLES[0][2])
-        for done in as_completed(runs):
-            found[runs[done]] = done.result()
-            progress(percent=100 * (len(found) + 2) // LOAD_STEPS)
-            waiting = [caption for table, _, caption in LOAD_TABLES if table not in found]
-            if waiting:   # runs start in order, so the first unfinished one is running
-                progress(message=waiting[0])
+    def work():
+        while True:
+            try:
+                table, scope, _ = todo.get_nowait()
+            except queue.Empty:
+                return
+            done.put((table, read(table, scope)))
+
+    found, todo, done = {}, queue.Queue(), queue.Queue()
+    for row in LOAD_TABLES:
+        todo.put(row)
+    progress(message=LOAD_TABLES[0][2])
+    for _ in range(max(1, min(4, (os.cpu_count() or 1) // 2))):
+        threading.Thread(target=work, daemon=True).start()   # not a ThreadPoolExecutor: closing the app would wait for it
+    while len(found) < len(LOAD_TABLES):   # so every run has ended before the save copy is deleted
+        table, rows = done.get()
+        found[table] = rows
+        progress(percent=100 * (len(found) + 2) // LOAD_STEPS)
+        waiting = [caption for table, _, caption in LOAD_TABLES if table not in found]
+        if waiting:   # runs start in order, so the first unfinished one is running
+            progress(message=waiting[0])
     for table, scope, caption in LOAD_TABLES:
         if isinstance(found[table], Exception):
             progress(message=caption)
-            found[table] = read(table, "--managed-club" if table == "team-match-stats" else scope)
+            found[table] = read(table, scope)
+            if table == "team-match-stats" and isinstance(found[table], Exception):
+                found[table] = read(table, "--managed-club")   # our own rows are better than none
     return found
 
 

@@ -1547,7 +1547,7 @@ const TOURS = {
 };
 const tourSteps = (view, isShown) => (TOURS[view] || []).filter((s) => isShown(s.sel));
 const shouldTour = (view, seen, hasSave, busy) => hasSave && !busy && view in TOURS && !seen.includes(view);
-const tourBusy = () => ["#wizard", "#settings", "#about", "#info-panel"].some((s) => !$(s).hidden);
+const tourBusy = () => ["#loading", "#wizard", "#settings", "#about", "#info-panel"].some((s) => !$(s).hidden);
 const panelShown = (sel) => { const el = $(sel); return !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0; };
 let tour = null;   // the open tour: { view, steps, i, root }
 

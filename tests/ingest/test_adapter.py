@@ -812,3 +812,31 @@ def test_caption_stays_on_the_earliest_step_still_running(tmp_path, monkeypatch)
                 others.set()
     _load(tmp_path, run, progress=progress)
     assert messages[-1] != "Loading all your players"
+
+
+def test_every_teams_stats_get_a_second_try_before_the_fallback(tmp_path):
+    run = Watched(lambda args, nth: nth == 1 and "team-match-stats" in args)
+    _load(tmp_path, run)
+    assert ["--all" in c for c in run.calls if "team-match-stats" in c] == [True, True]
+
+
+def test_closing_the_app_does_not_wait_for_the_load(tmp_path):   # Python waits for non-daemon threads when it exits
+    import threading
+    daemons, real = [], fake_fmsave([])
+
+    def run(args, **kw):
+        if threading.current_thread() is not threading.main_thread():
+            daemons.append(threading.current_thread().daemon)
+        return real(args, **kw)
+    _load(tmp_path, run)
+    assert daemons and all(daemons)
+
+
+def test_an_unexpected_error_in_one_table_ends_the_load_cleanly(tmp_path):
+    def run(args, **kw):
+        if "players" in args:
+            raise RuntimeError("odd")
+        return fake_fmsave([])(args, **kw)
+    with pytest.raises(RuntimeError, match="odd"):
+        _load(tmp_path, run)
+    assert list((tmp_path / "work").glob("*.fm")) == []
