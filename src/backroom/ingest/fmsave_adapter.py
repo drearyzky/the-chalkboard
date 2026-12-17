@@ -405,7 +405,7 @@ def _read_tables(run, cmd, copy: Path, out_dir: Path, progress) -> dict[str, lis
     def read(table, scope):
         try:
             return _export(run, cmd, copy, table, out_dir, scope)
-        except Exception as e:  # handed to load_save, which knows what each table may fail with
+        except Exception as e:  # noqa: BLE001 - handed to load_save, which knows what each table may fail with
             return e
 
     def work():

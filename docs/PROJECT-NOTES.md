@@ -32,7 +32,7 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
   kinds with audience 2, and code 1287.
 - A load is 20 fmsave runs, and each run opens the save again (about 160 to 470 MB of memory each). `_read_tables` runs
   up to 4 at once (half the logical processors if fewer) and retries a failed table once, alone. Measured 2026-12-17 on
-  one PC: 86 s to 36 s and 162 s to 90 s, with identical data. The loading screen counts finished steps; its caption is
+  one PC: 86 s to 36-40 s and 162 s to 68-90 s, with identical data. The loading screen counts finished steps; its caption is
   the earliest step still running.
 - Export tables use hyphens: players, staff, player-season-stats, player-match-stats, team-match-stats, league-tables,
   fixtures, competitions, clubs, training, mentoring, finances, board-requests, player-promises, transfer-offers,
