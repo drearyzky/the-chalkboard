@@ -100,3 +100,43 @@ def test_patch_does_nothing_when_fmsave_has_changed(monkeypatch):
     monkeypatch.delattr(training, "_read_week")
     fmsave_entry.patch_training()   # no error: plain fmsave runs
     assert not hasattr(training, "_read_week")
+
+
+def _fake_save(monkeypatch, condition_offset=110):
+    """A save with two player records whose fatigue sits at sharpness (106) + 2."""
+    import contextlib
+    import struct
+    import types
+
+    import fmsave
+    buf = bytearray(400)
+    struct.pack_into("<h", buf, 108, -500)
+    struct.pack_into("<h", buf, 308, 513)
+    layout = types.SimpleNamespace(match_sharpness_offset=106, condition_offset=condition_offset)
+    records = types.SimpleNamespace(record_offsets=[0, 200], uids=[11, 22], layout=layout)
+    context = types.SimpleNamespace(player_records=lambda: records,
+                                    section=lambda name: contextlib.nullcontext(bytes(buf)))
+
+    @contextlib.contextmanager
+    def fake_open(path):
+        yield types.SimpleNamespace(_context=context)
+    monkeypatch.setattr(fmsave, "open", fake_open)
+
+
+def test_fatigue_is_read_between_sharpness_and_condition(monkeypatch):
+    _fake_save(monkeypatch)
+    assert fmsave_entry.fatigue_by_uid("x.fm") == {11: -500, 22: 513}
+
+
+def test_fatigue_gives_nothing_when_the_layout_moved(monkeypatch):
+    _fake_save(monkeypatch, condition_offset=112)
+    assert fmsave_entry.fatigue_by_uid("x.fm") == {}
+
+
+def test_fatigue_command_writes_json(monkeypatch, tmp_path):
+    import json
+    _fake_save(monkeypatch)
+    out = tmp_path / "f.json"
+    assert fmsave_entry.main(["chalkboard-fatigue", "x.fm", "-o", str(out)]) == 0
+    assert json.loads(out.read_text(encoding="utf-8")) == [{"player_uid": 11, "fatigue": -500},
+                                                           {"player_uid": 22, "fatigue": 513}]

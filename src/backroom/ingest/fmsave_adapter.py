@@ -4,6 +4,7 @@ fmsave is driven through its documented CLI (`fmsave info`, `fmsave export ... -
 """
 
 import json
+import logging
 import os
 import queue
 import re
@@ -17,6 +18,8 @@ from pathlib import Path
 from backroom import competition_names as cn
 from backroom.ingest.safe_copy import safe_copy
 from backroom.model import HiddenAttrs, Injury, MentoringGroup, Player, SaveSnapshot, Staff, XiSlot
+
+log = logging.getLogger(__name__)
 
 
 
@@ -275,6 +278,17 @@ def _export(run, cmd, save: Path, table: str, out_dir: Path, scope: str = "--man
     out = out_dir / f"{table}.json"
     _run(run, [*cmd, "export", str(save), table, scope, "--format", "json", "-o", str(out)])
     return json.loads(out.read_text(encoding="utf-8"))
+
+
+def read_fatigue(run, cmd, copy: Path, out_dir: Path) -> dict[int, int]:
+    """Each player's Fatigue by uid, from the app's own helper command; empty if it can't be read."""
+    out = out_dir / "fatigue.json"
+    try:
+        _run(run, [*cmd, "chalkboard-fatigue", str(copy), "-o", str(out)])
+        return {r["player_uid"]: r["fatigue"] for r in json.loads(out.read_text(encoding="utf-8"))}
+    except (FmsaveError, OSError, ValueError, KeyError, TypeError):
+        log.warning("fatigue read failed", exc_info=True)
+        return {}
 
 
 # fmsave 0.16 CoachingCategory flag index → the app's training category.
