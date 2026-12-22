@@ -1,4 +1,6 @@
 """Next-match facts from fictional fmsave rows."""
+from datetime import date
+
 from backroom.metrics import next_match as nm
 
 
@@ -121,3 +123,105 @@ def test_defending_stats_for_the_xi():
     d = nm.defending_stats(season, {1, 2})
     assert d["mistakes"] == 2 and d["pressures_per_90"] == 6.0
     assert d["players"][0] == {"player_id": 1, "name": "Player 1", "yellow_cards": 4, "mistakes": 2, "fouls_per_90": 2.0}
+
+
+def test_needs_rest_limits():
+    cases = {(89, None): True, (95, 400): False, (95, 401): True, (100, 600): False, (100, 601): True,
+             (100, None): False, (None, None): False}
+    assert {k: nm.needs_rest(*k) for k in cases} == cases
+
+
+def test_match_load_counts_the_14_days_before():
+    hist = [(date(2026, 8, 1), 90), (date(2026, 8, 10), 90), (date(2026, 8, 20), 45)]
+    assert nm.match_load(hist, date(2026, 8, 20)) == 90
+    assert nm.match_load(hist, date(2026, 8, 21)) == 135
+
+
+def test_priority_board_goal_lifts_only_cups():
+    assert nm.priority({"competition_id": 9}, 1, {9}) == 0
+    assert nm.priority({"competition_id": 1}, 1, {1}) == 1
+    assert nm.priority({"competition_id": 1}, 1, set()) == 1
+    assert nm.priority({"competition_id": 9}, 1, set()) == 2
+
+
+def test_minutes_allowed_rounding():
+    assert [nm.minutes_allowed(x) for x in (150, 200, 230, 250)] == [None, 60, 30, 0]
+
+
+ATTRS = {a: 12 for a in ("pace", "acceleration", "finishing", "passing", "tackling", "marking", "positioning",
+                         "heading", "jumping_reach", "strength", "decisions", "anticipation", "composure",
+                         "concentration", "work_rate", "stamina", "first_touch", "technique", "vision",
+                         "dribbling", "off_the_ball", "teamwork", "agility", "balance", "bravery", "crossing",
+                         "aggression", "determination", "flair", "leadership", "long_shots")}
+
+
+def man(pid, ca=120, cond=100, fatigue=0, hist=(), pos="DC"):
+    return {"player_id": pid, "name": f"Man {pid}", "condition": cond, "sharpness": 90, "fatigue": fatigue,
+            "ca": ca, "attrs": ATTRS, "ratings": {pos: 20}, "minutes_by_date": list(hist)}
+
+
+def slot(i, pid, pos="DC", role=None):
+    return {"slot": i, "player_id": pid, "ip_position": pos, "ip_role": role}
+
+
+CUP, LEAGUE = {"date": "2026-08-23", "competition_id": 9}, {"date": "2026-08-27", "competition_id": 1}
+
+
+def plan(xi, squad, fixtures, outs=None):
+    return nm.our_plan(xi, squad, fixtures, 1, set(), date(2026, 8, 20), outs or [set() for _ in fixtures])
+
+
+def by_id(match):
+    return {p["player_id"]: p for p in match["players"]}
+
+
+def test_resting_player_is_replaced_by_best_slot_fit():
+    xi = [slot(0, 1), slot(1, 2)]
+    squad = [man(1, cond=80), man(2), man(3, ca=150), man(4, ca=160), man(5, ca=170)]
+    got = by_id(plan(xi, squad, [CUP, LEAGUE], outs=[{5}, set()])[0])
+    assert got[1]["status"] == "rest" and got[1]["replacement"]["player_id"] == 4   # 5 is injured, 2 is in the XI
+    assert got[2]["status"] == "starts"
+
+
+def test_important_match_rest_goes_to_bench_late():
+    xi = [slot(0, 1)]
+    got = by_id(plan(xi, [man(1, cond=100, fatigue=650), man(2)], [LEAGUE, CUP])[0])
+    assert got[1]["status"] == "bench_late" and got[1]["replacement"]["player_id"] == 2
+
+
+def test_cup_before_league_cuts_minutes():
+    hist = [(date(2026, 8, 14), 90), (date(2026, 8, 20), 90)]   # 180 before the league match, before the cup
+    xi = [slot(0, 1), slot(1, 2)]
+    squad = [man(1, hist=hist), man(2, hist=hist[1:]), man(3)]
+    first, second = plan(xi, squad, [CUP, LEAGUE])
+    a, b = by_id(first), by_id(second)
+    assert a[1]["status"] == "starts" and a[1]["minutes"] == 75          # 269 - 180 = 89 -> 75
+    assert a[2]["status"] == "starts" and a[2]["minutes"] is None        # 269 - 90 = 179: full match
+    assert b[1]["load"] == 255 and b[1]["status"] == "starts"
+
+
+def test_no_minutes_left_means_rotated_out():
+    hist = [(date(2026, 8, 16), 90), (date(2026, 8, 18), 90), (date(2026, 8, 20), 90)]
+    got = by_id(plan([slot(0, 1)], [man(1, hist=hist), man(2)], [CUP, LEAGUE])[0])
+    assert got[1]["status"] == "rest" and got[1]["minutes"] == 0 and got[1]["replacement"]["player_id"] == 2
+
+
+def test_no_cut_when_next_match_matters_more():
+    hist = [(date(2026, 8, 14), 90), (date(2026, 8, 20), 90)]
+    got = by_id(plan([slot(0, 1)], [man(1, hist=hist), man(2)], [LEAGUE, CUP])[0])
+    assert got[1]["status"] == "starts" and got[1]["minutes"] is None
+
+
+def test_second_match_uses_load_only():
+    first, second = plan([slot(0, 1)], [man(1, cond=85), man(2)], [CUP, LEAGUE])
+    assert by_id(first)[1]["status"] == "rest"
+    assert by_id(second)[1]["status"] == "starts"
+
+
+def test_plan_with_one_fixture_and_a_slot_without_position():
+    xi = [slot(0, 1, pos=None), slot(1, 2)]
+    got = plan(xi, [man(1, cond=70), man(2), man(3)], [LEAGUE])
+    assert len(got) == 1
+    p = by_id(got[0])
+    assert p[1]["status"] == "rest" and p[1]["replacement"] is None
+    assert plan(xi, [man(1), man(2)], []) == []

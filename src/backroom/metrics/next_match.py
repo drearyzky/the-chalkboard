@@ -1,5 +1,8 @@
 """Next match: facts about the opponent and our team, from the on-demand read's fmsave rows. Pure functions."""
 from collections import defaultdict
+from datetime import date, timedelta
+
+from backroom.metrics.roles import best_at, role_at
 
 POSITION_CODES = {"GK": "GK", "DR": "DR", "DC": "DC", "DL": "DL", "WBR": "WBR", "WBL": "WBL", "DM": "DM", "MR": "MR",
                   "MC": "MC", "ML": "ML", "AMR": "AMR", "AMC": "AMC", "AML": "AML", "ST": "ST", "STC": "ST"}
@@ -173,3 +176,115 @@ def defending_stats(season: list[dict] | None, xi_ids: set[int]) -> dict:
     return {"players": players, "mistakes": sum(r["mistakes"] for r in players),
             "pressures_per_90": round(_mean([per90(t, "pressures_attempted") for t in totals.values()]), 1)
             if totals else None}
+
+
+# Rest and rotation (the user's rules). The Fatigue limits were measured by the user in FM27's editor:
+# the rest symbol shows above 600 at full condition and above 400 at 90% and 80%.
+REST_CONDITION = 90
+FATIGUE_LIMIT_FULL = 600
+FATIGUE_LIMIT = 400
+REST_LOAD = 270    # minutes in the 14 days before a match: the stand-in for "tired" on the match after next
+LOAD_DAYS = 14
+BENCH_LATE_MINUTES = 25   # "use for the last 20-30 minutes only", counted toward the next load
+
+
+def needs_rest(condition: int | None, fatigue: int | None) -> bool:
+    if condition is None:
+        return False
+    if condition < REST_CONDITION:
+        return True
+    if fatigue is None:
+        return False
+    return fatigue > (FATIGUE_LIMIT_FULL if condition >= 100 else FATIGUE_LIMIT)
+
+
+def match_load(minutes_by_date: list[tuple[date, int]], day: date) -> int:
+    return sum(m or 0 for d, m in minutes_by_date if day - timedelta(days=LOAD_DAYS) <= d < day)
+
+
+def priority(fixture: dict, league_id: int | None, objective_ids: set[int]) -> int:
+    """0 = a cup the board set a goal for, 1 = league, 2 = other cups. A league goal doesn't lift the league."""
+    comp = fixture.get("competition_id")
+    if comp == league_id and league_id is not None:
+        return 1
+    return 0 if comp in objective_ids else 2
+
+
+def minutes_allowed(load_before_important: int) -> int | None:
+    """Most minutes in the next match that keep him under REST_LOAD for the important one: None = the whole match,
+    else rounded down to 15; 0 = rotate him out."""
+    room = REST_LOAD - 1 - load_before_important
+    if room >= 90:
+        return None
+    return room // 15 * 15 if room >= 30 else 0
+
+
+def _slot_stars(man: dict, position: str, role: str | None) -> float:
+    fam = (man.get("ratings") or {}).get(position)
+    if fam is None or man.get("ca") is None:
+        return 0
+    got = role_at(man["ca"], man.get("attrs") or {}, position, fam, "in_possession", role) \
+        or best_at(man["ca"], man.get("attrs") or {}, position, fam, "in_possession")
+    return (got or {}).get("stars") or 0
+
+
+def _replacement(slot: dict, squad: dict, taken: set[int]) -> dict | None:
+    pos = slot.get("ip_position")
+    if not pos:
+        return None
+    cands = [m for pid, m in squad.items() if pid not in taken and _slot_stars(m, pos, slot.get("ip_role")) > 0]
+    if not cands:
+        return None
+    best = max(cands, key=lambda m: (_slot_stars(m, pos, slot.get("ip_role")), m.get("ca") or 0))
+    return {"player_id": best["player_id"], "name": best["name"]}
+
+
+def our_plan(xi: list[dict], squad: list[dict], fixtures: list[dict], league_id: int | None, objective_ids: set[int],
+             today: date, out_ids_by_match: list[set[int]]) -> list[dict]:
+    """Who starts, rests, comes on late or is rotated out in each of the next (up to two) matches."""
+    by_id = {m["player_id"]: m for m in squad}
+    days = [date.fromisoformat(f["date"]) for f in fixtures]
+    prios = [priority(f, league_id, objective_ids) for f in fixtures]
+    second_matters_more = len(fixtures) == 2 and prios[1] < prios[0]
+    played_first: dict[int, int] = {}
+    out = []
+    for i, fixture in enumerate(fixtures):
+        higher = len(fixtures) == 2 and prios[i] < prios[1 - i]
+        outs = out_ids_by_match[i] if i < len(out_ids_by_match) else set()
+        resting = set()
+        rows = []
+        for s in xi:
+            m = by_id.get(s["player_id"])
+            if m is None:
+                continue
+            hist = list(m.get("minutes_by_date") or [])
+            if i == 1 and days[0] >= days[1] - timedelta(days=LOAD_DAYS):
+                hist.append((days[0], played_first.get(m["player_id"], 0)))
+            load = match_load(hist, days[i])
+            row = {"player_id": m["player_id"], "name": m["name"], "slot": s.get("slot"), "status": "starts",
+                   "minutes": None, "replacement": None, "condition": m.get("condition"),
+                   "sharpness": m.get("sharpness"), "fatigue": m.get("fatigue"), "load": load}
+            tired = needs_rest(m.get("condition"), m.get("fatigue")) if i == 0 else load >= REST_LOAD
+            if m["player_id"] in outs:
+                row["status"] = "out"
+            elif tired:
+                row["status"] = "bench_late" if higher else "rest"
+            elif i == 0 and second_matters_more:
+                allowed = minutes_allowed(match_load(m.get("minutes_by_date") or [], days[1]))
+                row["minutes"] = allowed
+                if allowed == 0:
+                    row["status"] = "rest"
+            if row["status"] != "starts":
+                resting.add(m["player_id"])
+            rows.append((s, row))
+        taken = {s["player_id"] for s in xi} | set(outs)
+        for s, row in rows:
+            if row["status"] != "starts":
+                row["replacement"] = _replacement(s, {k: v for k, v in by_id.items() if k not in resting}, taken)
+                if row["replacement"]:
+                    taken.add(row["replacement"]["player_id"])
+            if i == 0:
+                played_first[row["player_id"]] = {"starts": 90 if row["minutes"] is None else row["minutes"],
+                                                  "bench_late": BENCH_LATE_MINUTES}.get(row["status"], 0)
+        out.append({"priority": prios[i], "players": [r for _, r in rows]})
+    return out
