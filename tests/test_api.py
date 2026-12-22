@@ -897,3 +897,53 @@ def test_hand_edited_tours_seen_with_odd_items_still_starts(api, tmp_path):
     st = api.get_state()
     assert st["ok"] and st["prefs"]["tours_seen"] == ["squad"]
     assert api.mark_tour_seen(["squad"]) == {"ok": False, "error": "unknown tour"}
+
+
+def _next_api(tmp_path, reader):
+    return BackroomApi(tmp_path, make_secret_store(tmp_path, FakeKeyring()), LoadJobs(tmp_path, loader=fake_loader),
+                       os_name="Windows", home=PureWindowsPath("C:/Users/a"), env={}, chat_factory=FakeChat,
+                       next_reader=reader)
+
+
+def wait_next(api, jid):
+    for _ in range(6000):
+        st = api.next_match_status(jid)
+        if st["state"] != "running":
+            return st
+        time.sleep(0.01)
+    raise AssertionError("next-match job did not finish")
+
+
+NEXT_DATA = {"fixtures": [{"date": "2026-09-01", "competition_id": 1, "home": True, "opponent_id": 501,
+                           "opponent": "Opp FC"}],
+             "team_stats": [], "league_tables": [], "our_suspensions": [], "fatigue": {},
+             "opponents": {"501": {"players": [], "season": [], "injuries": [], "suspensions": []}}}
+
+
+def test_start_next_match_read_writes_the_result(tmp_path):
+    seen = {}
+
+    def reader(path, work_dir, club_id, expected_date):
+        import threading
+        seen.update(path=str(path), club_id=club_id)
+        assert threading.current_thread().daemon
+        return NEXT_DATA
+    a = _next_api(tmp_path, reader)
+    assert a.get_next_match()["ok"] is False   # no save loaded yet
+    load(a, "C:/saves/a.fm")
+    st = wait_next(a, a.start_next_match_read()["job_id"])
+    assert st["state"] == "done", st
+    view = a.get_next_match()
+    assert view["ok"] and [m["opponent"] for m in view["matches"]] == ["Opp FC"] and view["read_at"]
+
+
+def test_next_match_read_that_fails_writes_nothing(tmp_path):
+    from backroom.ingest.fmsave_adapter import FmsaveError
+
+    def reader(*a):
+        raise FmsaveError("Your save is now at game date 2026-09-02. Load it again first, then read the next matches.")
+    a = _next_api(tmp_path, reader)
+    load(a, "C:/saves/a.fm")
+    st = wait_next(a, a.start_next_match_read()["job_id"])
+    assert st["state"] == "error" and "Load it again first" in st["error"]
+    assert a.get_next_match()["read_at"] is None

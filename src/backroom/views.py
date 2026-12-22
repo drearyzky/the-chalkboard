@@ -1409,3 +1409,84 @@ def dev_notes(conn: sqlite3.Connection, snapshot_id: int, history: sqlite3.Conne
         if bits:        # nothing worth saying (pace unknown, no causes): leave the cell short
             out[r["player_id"]] = "; ".join(bits)
     return out
+
+
+OPPONENT_PARTS = ("players", "season", "injuries", "suspensions")
+
+
+def _our_squad(conn: sqlite3.Connection, snapshot_id: int) -> list[dict]:
+    """Our first team for the rest rules: condition, Fatigue, ability and minutes in each match this season."""
+    minutes: dict[int, list] = {}
+    for (data,) in conn.execute("SELECT data_json FROM matches WHERE snapshot_id = ?", (snapshot_id,)):
+        m = json.loads(data)
+        day = _day(m.get("date"))
+        for p in m.get("players") or []:
+            if day and p.get("player_id") is not None:
+                minutes.setdefault(p["player_id"], []).append((day, p.get("minutes") or 0))
+    return [{"player_id": pid, "name": name, "condition": cond, "sharpness": sharp, "fatigue": fat, "ca": ca,
+             "attrs": json.loads(attrs or "{}"), "ratings": json.loads(ratings or "{}"),
+             "minutes_by_date": minutes.get(pid, [])}
+            for pid, name, cond, sharp, fat, ca, attrs, ratings in conn.execute(
+                "SELECT player_id, name, condition, sharpness, fatigue, ca, attributes_json, position_ratings_json "
+                "FROM players WHERE snapshot_id = ? AND is_own = 1 AND COALESCE(squad, 0) = 0 AND NOT COALESCE(on_loan, 0)",
+                (snapshot_id,))]
+
+
+def next_match_view(conn: sqlite3.Connection, snapshot_id: int, today: date) -> dict:
+    """Next match tab: the next two first-team matches from the last "Read next matches", with the opponent's likely
+    XI, style, danger players and weak spots (full only for the first), and our XI with rest and rotation advice.
+    Each match lists the parts that couldn't be read."""
+    from backroom.db.store import read_next_matches_row
+    from backroom.metrics import next_match as nm
+    row = read_next_matches_row(conn, snapshot_id)
+    if row is None:
+        return {"read_at": None, "matches": []}
+    data = row["data"]
+    club_id = conn.execute("SELECT club_id FROM snapshots WHERE id = ?", (snapshot_id,)).fetchone()[0]
+    fixtures = data.get("fixtures") or []
+    team_stats, tables = data.get("team_stats"), data.get("league_tables")
+    league_id = nm.our_league_id(tables, club_id)
+    objective_ids = {o.get("competition_id") for o in office_items(conn, snapshot_id)["objectives"] or []}
+    names = {}
+    for (d,) in conn.execute("SELECT data_json FROM matches WHERE snapshot_id = ?", (snapshot_id,)):
+        m = json.loads(d)
+        if m.get("competition"):
+            names[m.get("competition_id")] = m["competition"]
+    squad = _our_squad(conn, snapshot_id)
+    injured = {pid for (pid,) in conn.execute(
+        "SELECT player_id FROM injuries WHERE snapshot_id = ? AND kind = 'current'", (snapshot_id,))}
+    xi = [{"slot": s, "player_id": pid, "ip_position": pos, "ip_role": role} for s, pid, pos, role in conn.execute(
+        "SELECT slot, player_id, ip_position, ip_role FROM xi_slots WHERE snapshot_id = ? ORDER BY slot", (snapshot_id,))]
+    outs = [injured | nm.suspended_ids(data.get("our_suspensions"), f.get("competition_id")) for f in fixtures]
+    ours = nm.our_plan(xi, squad, fixtures, league_id, objective_ids, today, outs)
+    attrs_of = {m["player_id"]: m["attrs"] for m in squad}
+    matches = []
+    for i, f in enumerate(fixtures):
+        opp = (data.get("opponents") or {}).get(str(f.get("opponent_id"))) or {}
+        missing = [k for k in OPPONENT_PARTS if opp.get(k) is None] + (["team_stats"] if team_stats is None else [])
+        players, season = opp.get("players"), opp.get("season")
+        first = [p for p in players or [] if p.get("team_slot") == 0]
+        out_ids = ({r.get("player_uid") for r in opp.get("injuries") or [] if r.get("kind") != "history"}
+                   | nm.suspended_ids(opp.get("suspensions"), f.get("competition_id")))
+        team_ids = {p.get("team_id") for p in first if p.get("team_id") is not None}
+        their_xi = None if players is None else nm.likely_xi(players, season, out_ids)
+        match = {"date": f.get("date"), "opponent": f.get("opponent"), "home": f.get("home"),
+                 "competition": names.get(f.get("competition_id")), "priority": ours[i]["priority"], "full": i == 0,
+                 "their_xi": their_xi, "out": [{"player_id": p["uid"], "name": p.get("name")} for p in first
+                                               if p.get("uid") in out_ids],
+                 "style": None if team_stats is None else nm.style_vs_league(
+                     team_stats, team_ids, nm.their_league_id(team_stats, team_ids, tables)),
+                 "danger": None if their_xi is None else nm.danger_players(their_xi["xi"], season, players),
+                 "ours": ours[i], "missing": missing}
+        if i == 0:
+            recs = {p.get("uid"): p for p in players or []}
+            back = [{"name": x["name"], "attributes": (recs.get(x["player_id"]) or {}).get("attributes") or {}}
+                    for x in (their_xi or {}).get("xi", []) if nm.LINE.get(x["position"]) == "DEF"]
+            front = [{"name": next((m["name"] for m in squad if m["player_id"] == s["player_id"]), "?"),
+                      "attributes": attrs_of.get(s["player_id"], {})}
+                     for s in xi if nm.LINE.get(s["ip_position"]) == "FWD"]
+            match["gaps"] = nm.back_line_gaps(back, front) if their_xi else None
+            match["defending"] = None if season is None or their_xi is None else nm.defending_stats(
+                season, {x["player_id"] for x in their_xi["xi"]})
+        matches.append(match)
+    return {"read_at": row["read_at"], "matches": matches}
