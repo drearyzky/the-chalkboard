@@ -30,7 +30,20 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
   last byte is 1 is followed by one extra byte (0x04); fmsave 0.18.7 stops there and loses training, coach ticks
   and mentoring. Measured on one career past pre-season: 40 records with the extra byte, 61 without, all three
   team blocks read after the fix. Reported in rhiever/fmsave#172; remove `patch_training` once fmsave reads these saves.
-  Two 27.2.1 saves from another career read without the patch.
+  Two 27.2.1 saves from another career read without the patch. A later 27.2.1 save (31 December 2026) has the same
+  pattern with 0x07 as the extra byte (7 records, all 0x07); `patch_training` only steps over 0x04, so that save still
+  loses training (reported on rhiever/fmsave#172).
+- Fatigue (FM's editor value, −500..1000) is not read by fmsave (0.18.7 or 0.22.0). It's the signed 2 bytes (`<h`)
+  fmsave skips between `match_sharpness_offset` and `condition_offset` in the player record (106 and 110 on 27.2.1).
+  Matched the in-game editor for two players; all 17,039 players in that save were in range. The app reads it with its
+  own helper command, `chalkboard-fatigue SAVE -o OUT` (`fmsave_entry.fatigue_by_uid`), only from "Read next matches".
+  Reported as rhiever/fmsave#205. FM's rest symbol, measured in the editor: above 600 at condition 100%, above 400 at
+  90% and 80% (the same for two players). "Jaded" didn't appear by changing these two values.
+- "Read next matches" (Next match tab) is on demand, not part of a load: fixtures, `team-match-stats --all`,
+  `league-tables --all`, our suspensions, and `players` / `player-season-stats` / `injuries` / `suspensions` with
+  `--club=<uid>` for the next two first-team opponents, up to 4 at once, then Fatigue. Kept in `next_matches` (one row
+  per snapshot). Our league is the biggest table our first team is in (cup league phases have tables too); a cup ranks
+  above the league only when the board set a goal for it.
 - `competition-objectives` keeps kinds it can't name as `unknown` with a `kind_code`. Matched to Club Vision: 1057 = be
   competitive, 2567 = finish in the top half, 2592 = finish in mid-table. Not on that screen, so left out: unnamed
   kinds with audience 2, and code 1287.
