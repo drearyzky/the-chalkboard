@@ -150,3 +150,9 @@ CREATE TABLE IF NOT EXISTS next_matches (
     snapshot_id INTEGER PRIMARY KEY REFERENCES snapshots(id) ON DELETE CASCADE,
     read_at TEXT NOT NULL, data_json TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS next_match_ideas (
+    snapshot_id INTEGER PRIMARY KEY REFERENCES snapshots(id) ON DELETE CASCADE,
+    created_at  TEXT NOT NULL,
+    text        TEXT NOT NULL
+);

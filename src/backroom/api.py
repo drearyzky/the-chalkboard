@@ -781,7 +781,25 @@ class BackroomApi:
             day = date.fromisoformat(c.execute("SELECT game_date FROM snapshots WHERE id = ?", (sid,)).fetchone()[0])
             return next_match_view(c, sid, day)
         out = self._view(view)
-        return {**out, **out.pop("rows"), "busy": self._next.busy()} if out["ok"] else out
+        if not out["ok"]:
+            return out
+        db, sid = self._save_target()
+        return {**out, **out.pop("rows"), "busy": self._next.busy(), "ideas": br.counter_ideas(db, sid)}
+
+    @_safe
+    def start_counter_ideas(self):
+        """AI counter ideas for the first of the next matches, from the last "Read next matches"."""
+        client = self._client()
+        db, sid = self._save_target()
+        conn = open_db(db)
+        try:
+            day = date.fromisoformat(conn.execute("SELECT game_date FROM snapshots WHERE id = ?", (sid,)).fetchone()[0])
+            matches = next_match_view(conn, sid, day)["matches"]
+        finally:
+            conn.close()
+        if not matches:
+            raise ValueError("Press Read next matches first")
+        return self._start(lambda progress: br.run_counter_ideas(client, db, sid, matches[0], progress))
 
     @_safe
     def start_next_match_read(self):

@@ -947,3 +947,10 @@ def test_next_match_read_that_fails_writes_nothing(tmp_path):
     st = wait_next(a, a.start_next_match_read()["job_id"])
     assert st["state"] == "error" and "Load it again first" in st["error"]
     assert a.get_next_match()["read_at"] is None
+
+
+def test_counter_ideas_need_an_ai_key(tmp_path):
+    a = _next_api(tmp_path, lambda *x: NEXT_DATA)
+    load(a, "C:/saves/a.fm")
+    res = a.start_counter_ideas()
+    assert res["ok"] is False and "AI provider" in res["error"]

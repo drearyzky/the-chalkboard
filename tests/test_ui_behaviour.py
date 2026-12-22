@@ -940,3 +940,11 @@ def test_next_match_before_a_read_points_at_the_button():
 
 def test_next_match_has_a_tour():
     assert run("console.log(JSON.stringify(X.TOURS.nextmatch.length))") >= 2
+
+
+def test_next_match_shows_the_counter_ideas():
+    v = _next_view()
+    v["ideas"] = {"text": "Defensive Line: Higher", "created_at": "2027-01-04"}
+    html = run(f"console.log(JSON.stringify(X.nextMatchHtml({json.dumps(v)})))")
+    assert "Ideas — check them against what you see in FM" in html and "Defensive Line: Higher" in html
+    assert html.count('id="next-ideas"') == 1   # one button, on the first match

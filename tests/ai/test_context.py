@@ -110,6 +110,7 @@ def test_plan_slice_without_xi(tmp_path):
 
 def _plan_world(conn, extra=(), days=(None,)):
     from datetime import date
+
     from backroom.model import XiSlot
     sid = None
     for d in days:
@@ -142,9 +143,10 @@ def test_plan_slice_notes_missing_all_players_read(tmp_path):
 
 
 def test_plan_slice_is_capped_and_squad_keeps_youth(tmp_path):
+    from datetime import date
+
     from backroom.ai.context import PLAN_LIMIT
     from backroom.model import XiSlot
-    from datetime import date
     pos = ["GK", "DR", "DC", "DL", "DM", "MC", "MR", "ML", "AMR", "AML", "AMC", "ST", "WBR", "WBL"]
     players = [make_player(id=i, name=f"Longish Player Name {i}", age=17 + i % 18, ca=60 + i % 90, squad=i % 3,
                            attributes={"pace": 10 + i % 8, "tackling": 9 + i % 9, "passing": 8 + i % 10},
@@ -165,6 +167,7 @@ def test_plan_slice_is_capped_and_squad_keeps_youth(tmp_path):
 def _office_world(tmp_path):
     import dataclasses
     from datetime import date
+
     from backroom.model import XiSlot
     conn = open_db(tmp_path / "o.db")
     players = [make_player(id=7, name="Star Seven", age=24, ca=150, contract_end=date(2027, 6, 30), squad=0,
@@ -224,6 +227,7 @@ def test_new_chips():
 def test_squad_slice_has_development_notes(tmp_path):
     import dataclasses
     from datetime import date
+
     from backroom.model import MentoringGroup
     conn = open_db(tmp_path / "d.db")
     sid = None
@@ -481,3 +485,41 @@ def test_xi_slice_without_a_position_still_lists_the_player(tmp_path):
     snap = make_snapshot(players=[make_player(id=7, name="Dee Starter")])
     snap.xi[:] = [XiSlot(slot=0, player_id=7, ip_position=None, oop_position=None)]
     assert "| ? |" in _xi_line(build_context(conn, write_snapshot(conn, snap), {"xi"}), "Dee Starter")
+
+
+MATCH = {"date": "2027-01-06", "opponent": "Opp FC", "home": True, "competition": "League", "full": True,
+         "their_xi": {"xi": [{"player_id": 1, "name": "Opp Back", "position": "DC", "side": "C"},
+                             {"player_id": 2, "name": "Opp Wing", "position": "AML", "side": "L"}],
+                      "based_on": 17, "guess_from_ability": False, "shape": "1 DEF · 1 FWD"},
+         "out": [{"player_id": 3, "name": "Opp Out"}],
+         "style": [{"stat": "crosses_attempted", "theirs": 21.4, "league": 15.2, "word": "crosses a lot"}],
+         "danger": [{"player_id": 2, "name": "Opp Wing", "position": "AML", "side": "L", "from_attributes": False,
+                     "per_90": {"expected_goals": 0.31, "expected_assists": 0.22, "key_passes": 2.1, "dribbles": 3.4}}],
+         "gaps": [{"their": "Opp Back", "our": "Our Wing", "attr": "acceleration", "gap": 7}],
+         "defending": {"players": [{"player_id": 1, "name": "Opp Back", "yellow_cards": 7, "mistakes": 2,
+                                    "fouls_per_90": 1.4}], "mistakes": 3, "pressures_per_90": 3.9},
+         "ours": {"priority": 1, "players": [
+             {"player_id": 9, "name": "Our Wing", "status": "starts", "minutes": None, "replacement": None},
+             {"player_id": 8, "name": "Our Back", "status": "rest", "minutes": None,
+              "replacement": {"player_id": 7, "name": "Our Sub"}}]},
+         "missing": []}
+
+
+def test_next_match_lines_carry_only_numbers_from_the_view():
+    import json
+    import re
+
+    from backroom.ai.context import next_match_lines
+    text = "\n".join(next_match_lines(MATCH))
+    for name in ("Opp FC", "Opp Wing", "crosses a lot", "Our Wing", "acceleration", "Our Sub", "Opp Out"):
+        assert name in text, name
+    source = json.dumps(MATCH)
+    for number in re.findall(r"\d+(?:\.\d+)?", text):
+        assert number in source, number
+    assert len(text) <= 3000
+
+
+def test_next_match_lines_say_what_couldnt_be_read():
+    from backroom.ai.context import next_match_lines
+    text = "\n".join(next_match_lines({**MATCH, "style": None, "danger": None, "missing": ["team_stats"]}))
+    assert "not known" in text

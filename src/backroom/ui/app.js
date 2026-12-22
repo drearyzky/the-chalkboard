@@ -563,7 +563,9 @@ function nextMatchHtml(v) {
         ? `<p class="small">Yellow cards: ${d.players.filter((p) => p.yellow_cards).map((p) => `${esc(p.name)} ${p.yellow_cards}`).join(", ")}</p>` : ""}`;
       body += `<h3>Where to hurt them</h3>${gaps}${def}`;
     }
-    return `<section class="next-match">${head}${missing}${body}<h3>Our XI</h3>${oursHtml(m.ours)}</section>`;
+    const ideas = !m.full ? "" : `<h3>How to counter them</h3>${v.ideas ? `<div class="advice"><p class="muted small">Ideas — check them against what you see in FM.</p>${renderMessage(v.ideas.text)}</div>` : ""}
+      <p><button class="btn" id="next-ideas">${v.ideas ? "Ask again" : "Ask the assistant manager"}</button> <span id="next-ideas-status" class="muted small" role="status"></span></p>`;
+    return `<section class="next-match">${head}${missing}${body}${ideas}<h3>Our XI</h3>${oursHtml(m.ours)}</section>`;
   };
   return `<p class="muted small">Read ${esc(v.read_at)}. Guesses from your save, not FM's own scouting.</p>${v.matches.map(one).join("")}`;
 }
@@ -571,6 +573,23 @@ async function loadNextMatch() {
   const v = await api.get_next_match();
   $("#next-match").innerHTML = nextMatchHtml(v);
   $("#next-read").textContent = v && v.read_at ? "Read again" : "Read next matches";
+  const b = $("#next-ideas");
+  if (b) b.addEventListener("click", askCounterIdeas);
+}
+async function askCounterIdeas() {
+  const status = $("#next-ideas-status");
+  const res = await api.start_counter_ideas();
+  if (!res.ok) { status.textContent = res.error; return; }
+  $("#next-ideas").disabled = true;
+  status.textContent = "The assistant manager is writing…";
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1000));
+    let st;
+    try { st = await api.ai_status(res.job_id); } catch (e) { st = { state: "error", error: "Lost contact with the app. Try again." }; }
+    if (st.state === "running") { if (st.progress && st.progress.startsWith("Waiting")) status.textContent = `${st.progress}…`; continue; }
+    if (st.state === "error") { $("#next-ideas").disabled = false; status.textContent = st.error || "The AI didn't answer. Try again."; return; }
+    return loadNextMatch();
+  }
 }
 async function readNextMatches() {
   const res = await api.start_next_match_read();
