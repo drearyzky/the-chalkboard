@@ -140,3 +140,14 @@ def test_fatigue_command_writes_json(monkeypatch, tmp_path):
     assert fmsave_entry.main(["chalkboard-fatigue", "x.fm", "-o", str(out)]) == 0
     assert json.loads(out.read_text(encoding="utf-8")) == [{"player_uid": 11, "fatigue": -500},
                                                            {"player_uid": 22, "fatigue": 513}]
+
+
+def test_stray_0x07_after_a_flagged_week_is_stepped_over_too(monkeypatch):  # FM27 27.2.1 save, 31 December 2026
+    from fmsave._layouts.fm27_27_2_0 import TRAINING  # 27.2.1 reuses it
+    from fmsave.readers import training
+    monkeypatch.setattr(training, "_read_week", training._read_week)
+    fmsave_entry.patch_training()
+    first, second = _week(TRAINING, 1), _week(TRAINING, 0)
+    _, end = training._read_week(first + b"\x07" + second, 0, TRAINING, "x.fm")
+    assert end == len(first) + 1
+    assert training._read_week(first + b"\x09" + second, 0, TRAINING, "x.fm")[1] == len(first)   # only bytes seen in saves

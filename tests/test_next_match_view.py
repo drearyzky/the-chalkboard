@@ -60,3 +60,11 @@ def test_unreadable_league_tables_are_reported(tmp_path):
     conn, sid = db(tmp_path)
     write_next_matches(conn, sid, {**DATA, "league_tables": None}, "t")
     assert "league_tables" in next_match_view(conn, sid, TODAY)["matches"][0]["missing"]
+
+
+def test_first_match_carries_key_attributes_for_the_ai(tmp_path):
+    conn, sid = db(tmp_path)
+    write_next_matches(conn, sid, DATA, "t")
+    first, *rest = next_match_view(conn, sid, TODAY)["matches"]
+    assert first["attributes"]["ours"] and first["attributes"]["theirs"]
+    assert all("attributes" not in m for m in rest)

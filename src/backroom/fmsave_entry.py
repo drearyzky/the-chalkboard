@@ -10,10 +10,13 @@ import runpy
 import struct
 import sys
 
+STRAY_BYTES = (0x04, 0x07)   # only the values seen in real saves (rhiever/fmsave#172)
+
 
 def patch_training() -> None:
-    """FM27 27.2.0 writes one extra byte (0x04) after a weekly training record whose last byte is 1. fmsave 0.18.7
-    doesn't expect it and gives up on training, so coach ticks and mentoring are lost. Step over that byte.
+    """FM27 writes one extra byte after a weekly training record whose last byte is 1: 0x04 in a 27.2.0 save, 0x07 in
+    a 27.2.1 save. fmsave 0.18.7 doesn't expect it and gives up on training, so coach ticks and mentoring are lost.
+    Step over that byte.
 
     shortcut: matches only the 27.2.0 record shape (lead byte 0x0C); drop it once fmsave reads these saves itself.
     """
@@ -28,7 +31,7 @@ def patch_training() -> None:
     @functools.wraps(read_week)
     def patched(section, cursor, layout, file_name):
         week, end = read_week(section, cursor, layout, file_name)
-        if layout.week_lead_byte == 0x0C and end < len(section) and section[end - 1] == 1 and section[end] == 0x04:
+        if layout.week_lead_byte == 0x0C and end < len(section) and section[end - 1] == 1 and section[end] in STRAY_BYTES:
             end += 1
         return week, end
     patched.chalkboard = True

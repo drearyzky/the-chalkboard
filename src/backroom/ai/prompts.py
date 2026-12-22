@@ -148,7 +148,9 @@ COUNTER_BRIEF = (
     + "\n".join(f"{group}:\n" + "\n".join(f"- {n}" for n in names) for group, names in INSTRUCTIONS.items())
     + "\n\nWrite three short parts with these headings: Out of possession (team instructions that stop how they "
     "attack and their danger players), In possession (team instructions that attack where they are weak), "
-    "Player instructions (which of our players, by name, gets which instruction and why). "
+    "Player instructions (which of our players, by name, gets which instruction and why, from his attributes). "
+    "Match instructions to attributes: e.g. a high line needs pace in our defence, Get Stuck In needs tackling and "
+    "aggression, pressing more needs stamina and work rate. "
     "Give each suggestion as 'Instruction: option — reason from the facts' in one line. At most 10 suggestions. "
     "Where a fact is not known, don't build on it. Say nothing about formations or roles: those are not in the facts."
 )

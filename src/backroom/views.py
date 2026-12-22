@@ -1487,6 +1487,11 @@ def next_match_view(conn: sqlite3.Connection, snapshot_id: int, today: date) -> 
                       "attributes": attrs_of.get(s["player_id"], {})}
                      for s in xi if nm.LINE.get(s["ip_position"]) == "FWD"]
             match["gaps"] = nm.back_line_gaps(back, front) if their_xi else None
+            ours_shown = [p for p in ours[i]["players"]] + [p["replacement"] for p in ours[i]["players"] if p.get("replacement")]
+            match["attributes"] = {
+                "ours": {p["name"]: nm.key_attrs(attrs_of.get(p["player_id"])) for p in ours_shown},
+                "theirs": {x["name"]: nm.key_attrs((recs.get(x["player_id"]) or {}).get("attributes"))
+                           for x in (their_xi or {}).get("xi", [])}}
             match["defending"] = None if season is None or their_xi is None else nm.defending_stats(
                 season, {x["player_id"] for x in their_xi["xi"]})
         matches.append(match)

@@ -462,6 +462,11 @@ def next_match_lines(m: dict) -> list[str]:
         p["name"] + " " + STATUS_WORDS.get(p["status"], p["status"])
         + (f" (take off around minute {p['minutes']})" if p.get("minutes") else "")
         + (f", replaced by {p['replacement']['name']}" if p.get("replacement") else "") for p in ours))
+    for side, label in (("ours", "Our players' key attributes (1-20)"), ("theirs", "Their likely XI's key attributes (1-20)")):
+        rows = {n: a for n, a in ((m.get("attributes") or {}).get(side) or {}).items() if a}
+        if rows:
+            out.append(f"{label}:")
+            out += [f"- {n}: " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in a.items()) for n, a in rows.items()]
     if m.get("missing"):
         out.append("Not read from the save: " + ", ".join(m["missing"]))
     return out

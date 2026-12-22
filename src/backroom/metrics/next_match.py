@@ -20,6 +20,14 @@ STYLE_WORDS = {"possession_percent": ("keeps the ball", "lets you have the ball"
 DANGER_STATS = ("expected_goals", "expected_assists", "key_passes", "dribbles")
 DANGER_ATTRS = ("finishing", "passing", "dribbling", "technique")
 GAP_ATTRS = ("pace", "acceleration", "jumping_reach", "heading", "concentration", "decisions")
+# What the AI sees of each player for counter ideas: enough to match a player to an instruction, small enough to fit.
+KEY_ATTRS = ("pace", "acceleration", "stamina", "work_rate", "strength", "jumping_reach", "heading", "crossing",
+             "dribbling", "passing", "vision", "finishing", "long_shots", "off_the_ball", "tackling", "marking",
+             "positioning", "concentration", "decisions", "aggression", "teamwork")
+
+
+def key_attrs(attrs: dict | None) -> dict:
+    return {a: attrs[a] for a in KEY_ATTRS if (attrs or {}).get(a) is not None}
 
 
 def position_of(rec: dict) -> str | None:

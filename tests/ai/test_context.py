@@ -523,3 +523,11 @@ def test_next_match_lines_say_what_couldnt_be_read():
     from backroom.ai.context import next_match_lines
     text = "\n".join(next_match_lines({**MATCH, "style": None, "danger": None, "missing": ["team_stats"]}))
     assert "not known" in text
+
+
+def test_next_match_lines_give_both_sides_key_attributes():
+    from backroom.ai.context import next_match_lines
+    m = {**MATCH, "attributes": {"ours": {"Our Wing": {"pace": 17, "crossing": 15}},
+                                 "theirs": {"Opp Back": {"pace": 9, "marking": 16}}}}
+    text = "\n".join(next_match_lines(m))
+    assert "Our Wing" in text and "pace 17" in text and "marking 16" in text

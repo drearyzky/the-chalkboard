@@ -31,8 +31,8 @@ them changes. Facts come from fmsave's exports and from in-game screens; where a
   and mentoring. Measured on one career past pre-season: 40 records with the extra byte, 61 without, all three
   team blocks read after the fix. Reported in rhiever/fmsave#172; remove `patch_training` once fmsave reads these saves.
   Two 27.2.1 saves from another career read without the patch. A later 27.2.1 save (31 December 2026) has the same
-  pattern with 0x07 as the extra byte (7 records, all 0x07); `patch_training` only steps over 0x04, so that save still
-  loses training (reported on rhiever/fmsave#172).
+  pattern with 0x07 as the extra byte (7 records, all 0x07); `patch_training` steps over 0x04 and 0x07 only (the
+  values seen), and that save then reads training (reported on rhiever/fmsave#172).
 - Fatigue (FM's editor value, −500..1000) is not read by fmsave (0.18.7 or 0.22.0). It's the signed 2 bytes (`<h`)
   fmsave skips between `match_sharpness_offset` and `condition_offset` in the player record (106 and 110 on 27.2.1).
   Matched the in-game editor for two players; all 17,039 players in that save were in range. The app reads it with its
