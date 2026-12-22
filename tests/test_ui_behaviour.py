@@ -15,7 +15,7 @@ const props = {};
 const ctx = { console, window: { addEventListener() {} },
   document: { documentElement: { style: { setProperty: (k, v) => { props[k] = v; } } }, querySelector: () => null } };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[1], 'utf8') + '\\n;globalThis.__x = { applyTheme, contrast, tabOf, nextSort, sortRows, SQUAD_COLS, STAFF_COLS, placeMen, band, injuryBand, bestPosition, positionsByStars, rolesAt, attrMarks, renderMessage, poolFilters, poolCountText, pageText, money, POOL_COLS, jobChips, conditionHtml, developmentHtml, ratingCell, statsHtml, matchRowsHtml, magnetColours, matchDetailHtml, poolStatsPane, comparePanelsHtml, ordinal, pizzaSvg, deltaMark, growthHtml, ageingHtml, boardFor, LOAN_COLS, staffSearchCols, chipName, shouldAutoRead, poolNote, matchNote, coachGridHtml, nameFormHtml, importNamesText, competitionNamesText, aboutHtml, statLinesHtml, targetsHtml, planningHtml, stallHtml, caChangeHtml, officeHtml, fitSize, floorValue, TOURS, tourSteps, shouldTour, state, paintLoading, startLoad, setApi: (a) => { api = a; } };', ctx);
+vm.runInContext(fs.readFileSync(process.argv[1], 'utf8') + '\\n;globalThis.__x = { applyTheme, contrast, tabOf, nextSort, sortRows, SQUAD_COLS, STAFF_COLS, placeMen, band, injuryBand, bestPosition, positionsByStars, rolesAt, attrMarks, renderMessage, poolFilters, poolCountText, pageText, money, POOL_COLS, jobChips, conditionHtml, developmentHtml, ratingCell, statsHtml, matchRowsHtml, magnetColours, matchDetailHtml, poolStatsPane, comparePanelsHtml, ordinal, pizzaSvg, deltaMark, growthHtml, ageingHtml, boardFor, LOAN_COLS, staffSearchCols, chipName, shouldAutoRead, poolNote, matchNote, coachGridHtml, nameFormHtml, importNamesText, competitionNamesText, aboutHtml, statLinesHtml, targetsHtml, planningHtml, stallHtml, caChangeHtml, officeHtml, nextMatchHtml, fitSize, floorValue, TOURS, tourSteps, shouldTour, state, paintLoading, startLoad, setApi: (a) => { api = a; } };', ctx);
 const X = ctx.__x;
 """
 
@@ -829,7 +829,7 @@ def test_about_opens_and_closes():
 
 def test_every_tab_has_a_tour_with_spec_text():
     t = run("console.log(JSON.stringify(Object.fromEntries(Object.entries(X.TOURS).map(([k, v]) => [k, v.length]))));")
-    assert t == {"squad": 3, "matches": 2, "staff": 2, "scouting": 3, "office": 1, "backroom": 2}
+    assert t == {"squad": 3, "matches": 2, "staff": 2, "scouting": 3, "nextmatch": 2, "office": 1, "backroom": 2}
 
 
 def test_tour_skips_hidden_panels():
@@ -891,3 +891,52 @@ def test_loading_screen_never_stays_open():
     broken = run(LOADING + """go({ start_load: async () => ({ ok: true, job_id: 'j' }),
       load_status: async () => ({ state: 'done', percent: 100, message: 'Loaded', club_name: 'A' }), get_state: async () => { throw 1; } });""")
     assert (broken["open"], broken["inert"]) == (False, False)
+
+
+def _next_view(**first):
+    ours = {"priority": 2, "players": [
+        {"player_id": 1, "name": "Keeper A", "status": "starts", "minutes": None, "replacement": None, "condition": 100,
+         "sharpness": 90, "fatigue": 100, "load": 90},
+        {"player_id": 2, "name": "Back B", "status": "rest", "minutes": None, "replacement": {"player_id": 9, "name": "Sub Z"},
+         "condition": 85, "sharpness": 90, "fatigue": 450, "load": 180},
+        {"player_id": 3, "name": "Mid C", "status": "bench_late", "minutes": None, "replacement": {"player_id": 8, "name": "Sub Y"},
+         "condition": 100, "sharpness": 90, "fatigue": 650, "load": 180},
+        {"player_id": 4, "name": "Wing D", "status": "starts", "minutes": 60, "replacement": None, "condition": 100,
+         "sharpness": 90, "fatigue": 0, "load": 200}]}
+    full = {"date": "2026-09-01", "opponent": "Opp FC", "home": True, "competition": "Cup", "priority": 2, "full": True,
+            "their_xi": {"xi": [{"player_id": 11, "name": "Opp One", "position": "ST", "side": "C"}], "based_on": 0,
+                         "guess_from_ability": True, "shape": "1 FWD"},
+            "out": [{"player_id": 12, "name": "Opp Two"}],
+            "style": [{"stat": "crosses_attempted", "theirs": 20.0, "league": 14.0, "word": "crosses a lot"}],
+            "danger": [{"player_id": 11, "name": "Opp One", "position": "ST", "side": "C", "from_attributes": True}],
+            "gaps": [{"their": "Opp Back", "our": "Wing D", "attr": "pace", "gap": 6}],
+            "defending": {"players": [], "mistakes": 0, "pressures_per_90": None},
+            "ours": ours, "missing": []}
+    full.update(first)
+    short = {**full, "full": False, "opponent": "Two FC"}
+    for k in ("gaps", "defending"):
+        short.pop(k)
+    return {"ok": True, "read_at": "2026-08-30 10:00", "matches": [full, short]}
+
+
+def test_next_match_renders_every_section_and_the_advice():
+    html = run(f"console.log(JSON.stringify(X.nextMatchHtml({json.dumps(_next_view())})))")
+    for text in ("Their likely XI", "Where they attack", "Where to hurt them", "Our XI", "Opp FC", "Two FC",
+                 "Guess from ability only (no league matches yet)", "crosses a lot", "needs rest", "Sub Z",
+                 "use for the last 20–30 minutes only", "take off around minute 60", "Opp Two"):
+        assert text in html, text
+    assert html.count("Where to hurt them") == 1   # only the first match is full
+
+
+def test_next_match_says_what_couldnt_be_read():
+    html = run(f"console.log(JSON.stringify(X.nextMatchHtml({json.dumps(_next_view(style=None, missing=['team_stats']))})))")
+    assert "couldn't be read" in html
+
+
+def test_next_match_before_a_read_points_at_the_button():
+    html = run("console.log(JSON.stringify(X.nextMatchHtml({ok: true, read_at: null, matches: []})))")
+    assert "Read next matches" in html
+
+
+def test_next_match_has_a_tour():
+    assert run("console.log(JSON.stringify(X.TOURS.nextmatch.length))") >= 2

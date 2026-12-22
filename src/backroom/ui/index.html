@@ -25,6 +25,7 @@
     <div class="wordmark" aria-label="The Chalkboard: FM Companion"><span>The</span> Chalkboard<small>FM Companion</small></div>
     <button class="rail-item" data-view="squad">Squad</button>
     <button class="rail-item" data-view="matches">Matches</button>
+    <button class="rail-item" data-view="nextmatch">Next match</button>
     <button class="rail-item" data-view="staff">Staff</button>
     <button class="rail-item" data-view="scouting">Scouting</button>
     <button class="rail-item" data-view="office">Office <span id="office-badge" class="rail-badge" hidden></span></button>
@@ -136,6 +137,11 @@
       <div id="targets" hidden></div>
     </section>
 
+    <section id="view-nextmatch" class="view" hidden>
+      <div class="view-head"><h1>Next match</h1><button class="btn btn-quiet tour-help" data-tour="nextmatch" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button><p class="muted">Your next two first-team matches: how they play, where to hurt them, and who should rest.</p></div>
+      <div class="next-bar"><button class="btn" id="next-read">Read next matches</button> <span id="next-status" class="muted small" role="status"></span></div>
+      <div id="next-match"></div>
+    </section>
     <section id="view-office" class="view" hidden>
       <div class="view-head"><h1>Office</h1><button class="btn btn-quiet tour-help" data-tour="office" title="Show the tips for this tab" aria-label="Show the tips for this tab">?</button></div>
       <div id="office"></div>

@@ -244,3 +244,9 @@ def test_no_tour_opens_behind_the_loading_screen():
 
 def test_background_read_says_the_app_is_ready():
     assert "You can use the app now." in read("app.js").split("async function autoReadPool")[1].split("\n}")[0]
+
+
+def test_next_match_tab_exists():
+    html = read("index.html")
+    assert 'data-view="nextmatch"' in html and 'id="view-nextmatch"' in html and 'id="next-read"' in html
+    assert html.index('data-view="matches"') < html.index('data-view="nextmatch"') < html.index('data-view="staff"')
