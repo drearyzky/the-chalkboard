@@ -145,3 +145,8 @@ CREATE TABLE IF NOT EXISTS player_names (
     manager_id INTEGER NOT NULL, player_id INTEGER NOT NULL, name TEXT NOT NULL,
     PRIMARY KEY (manager_id, player_id)
 );
+-- The Next match tab's on-demand read: fixtures, opponents' tables and Fatigue, as read (one row per snapshot).
+CREATE TABLE IF NOT EXISTS next_matches (
+    snapshot_id INTEGER PRIMARY KEY REFERENCES snapshots(id) ON DELETE CASCADE,
+    read_at TEXT NOT NULL, data_json TEXT NOT NULL
+);

@@ -18,7 +18,8 @@ def open_db(path: Path) -> sqlite3.Connection:
 
 ADDED_PLAYER_COLUMNS = {"accomplished_positions": "TEXT", "condition": "INTEGER", "sharpness": "INTEGER",
                         "position_ratings_json": "TEXT", "personality_json": "TEXT", "squad": "INTEGER",
-                        "loan_from": "TEXT", "loan_end": "TEXT", "morale": "TEXT", "morale_raw": "INTEGER"}
+                        "loan_from": "TEXT", "loan_end": "TEXT", "morale": "TEXT", "morale_raw": "INTEGER",
+                        "fatigue": "INTEGER"}
 
 
 def _upgrade(conn: sqlite3.Connection) -> None:
@@ -263,6 +264,19 @@ def write_league_season(conn: sqlite3.Connection, snapshot_id: int, rows: list[d
         conn.executemany("INSERT OR REPLACE INTO league_season VALUES (?,?,?,?,?)",
                          [(snapshot_id, r["player_id"], r.get("league"), r.get("minutes"), json.dumps(r)) for r in rows])
     return len(rows)
+
+
+def write_next_matches(conn: sqlite3.Connection, snapshot_id: int, data: dict, read_at: str) -> None:
+    """Keep one next-match read per snapshot, and set our players' Fatigue from it."""
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO next_matches VALUES (?,?,?)", (snapshot_id, read_at, json.dumps(data)))
+        conn.executemany("UPDATE players SET fatigue = ? WHERE snapshot_id = ? AND player_id = ? AND is_own = 1",
+                         [(f, snapshot_id, int(uid)) for uid, f in (data.get("fatigue") or {}).items()])
+
+
+def read_next_matches_row(conn: sqlite3.Connection, snapshot_id: int) -> dict | None:
+    row = conn.execute("SELECT read_at, data_json FROM next_matches WHERE snapshot_id = ?", (snapshot_id,)).fetchone()
+    return {"read_at": row[0], "data": json.loads(row[1])} if row else None
 
 
 def write_staff_pool(conn: sqlite3.Connection, snapshot_id: int, rows: list[dict]) -> int:
