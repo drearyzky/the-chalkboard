@@ -228,11 +228,12 @@ def _slot_stars(man: dict, position: str, role: str | None) -> float:
     return (got or {}).get("stars") or 0
 
 
-def _replacement(slot: dict, squad: dict, taken: set[int]) -> dict | None:
+def _replacement(slot: dict, squad: dict, taken: set[int], fit=lambda m: True) -> dict | None:
     pos = slot.get("ip_position")
     if not pos:
         return None
-    cands = [m for pid, m in squad.items() if pid not in taken and _slot_stars(m, pos, slot.get("ip_role")) > 0]
+    cands = [m for pid, m in squad.items()
+             if pid not in taken and fit(m) and _slot_stars(m, pos, slot.get("ip_role")) > 0]
     if not cands:
         return None
     best = max(cands, key=lambda m: (_slot_stars(m, pos, slot.get("ip_role")), m.get("ca") or 0))
@@ -249,7 +250,8 @@ def our_plan(xi: list[dict], squad: list[dict], fixtures: list[dict], league_id:
     played_first: dict[int, int] = {}
     out = []
     for i, fixture in enumerate(fixtures):
-        higher = len(fixtures) == 2 and prios[i] < prios[1 - i]
+        # the more important of the two; same priority: the earlier match (the user's order)
+        higher = len(fixtures) == 2 and (prios[i] < prios[1 - i] or (prios[i] == prios[1 - i] and i == 0))
         outs = out_ids_by_match[i] if i < len(out_ids_by_match) else set()
         resting = set()
         rows = []
@@ -278,9 +280,15 @@ def our_plan(xi: list[dict], squad: list[dict], fixtures: list[dict], league_id:
                 resting.add(m["player_id"])
             rows.append((s, row))
         taken = {s["player_id"] for s in xi} | set(outs)
+
+        def fresh(m, i=i):   # a replacement mustn't need rest himself
+            if i == 0:
+                return not needs_rest(m.get("condition"), m.get("fatigue"))
+            return match_load(list(m.get("minutes_by_date") or []) + [(days[0], played_first.get(m["player_id"], 0))],
+                              days[1]) < REST_LOAD
         for s, row in rows:
             if row["status"] != "starts":
-                row["replacement"] = _replacement(s, {k: v for k, v in by_id.items() if k not in resting}, taken)
+                row["replacement"] = _replacement(s, {k: v for k, v in by_id.items() if k not in resting}, taken, fresh)
                 if row["replacement"]:
                     taken.add(row["replacement"]["player_id"])
             if i == 0:

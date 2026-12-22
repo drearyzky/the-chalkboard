@@ -294,7 +294,7 @@ def read_fatigue(run, cmd, copy: Path, out_dir: Path) -> dict[int, int]:
     try:
         _run(run, [*cmd, "chalkboard-fatigue", str(copy), "-o", str(out)])
         return {r["player_uid"]: r["fatigue"] for r in json.loads(out.read_text(encoding="utf-8"))}
-    except (FmsaveError, OSError, ValueError, KeyError, TypeError):
+    except Exception:  # a timeout too: no Fatigue means condition-only rest advice
         log.warning("fatigue read failed", exc_info=True)
         return {}
 
@@ -345,7 +345,7 @@ def read_next_matches(path: Path, work_dir: Path, club_id: int, expected_date: d
                 out.mkdir(exist_ok=True)
                 try:
                     return _export(run, cmd, copy, table, out, scope)
-                except (FmsaveError, OSError, ValueError) as e:
+                except Exception as e:  # noqa: BLE001 - a timeout too: one part, never the whole read
                     return e
             found, todo = {}, queue.Queue()
             for i, part in enumerate(parts):
@@ -366,7 +366,7 @@ def read_next_matches(path: Path, work_dir: Path, club_id: int, expected_date: d
                 t.join()   # every run has ended before the save copy is deleted
             data = {"fixtures": fixtures, "opponents": {str(o): {} for o in dict.fromkeys(f["opponent_id"] for f in fixtures)}}
             for i, (key, table, scope) in enumerate(parts):
-                rows = found[i]
+                rows = found.get(i, RuntimeError("not read"))
                 if isinstance(rows, Exception):   # once more with nothing else running
                     rows = read(i, table, scope)
                 if isinstance(rows, Exception):

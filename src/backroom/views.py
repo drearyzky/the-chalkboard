@@ -1463,7 +1463,8 @@ def next_match_view(conn: sqlite3.Connection, snapshot_id: int, today: date) -> 
     matches = []
     for i, f in enumerate(fixtures):
         opp = (data.get("opponents") or {}).get(str(f.get("opponent_id"))) or {}
-        missing = [k for k in OPPONENT_PARTS if opp.get(k) is None] + (["team_stats"] if team_stats is None else [])
+        missing = ([k for k in OPPONENT_PARTS if opp.get(k) is None] + (["team_stats"] if team_stats is None else [])
+                   + (["league_tables"] if tables is None else []))
         players, season = opp.get("players"), opp.get("season")
         first = [p for p in players or [] if p.get("team_slot") == 0]
         out_ids = ({r.get("player_uid") for r in opp.get("injuries") or [] if r.get("kind") != "history"}

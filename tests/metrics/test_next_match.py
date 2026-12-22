@@ -225,3 +225,14 @@ def test_plan_with_one_fixture_and_a_slot_without_position():
     p = by_id(got[0])
     assert p[1]["status"] == "rest" and p[1]["replacement"] is None
     assert plan(xi, [man(1), man(2)], []) == []
+
+
+def test_same_priority_the_earlier_match_comes_first():
+    other_league = {"date": "2026-08-27", "competition_id": 1}
+    first = by_id(plan([slot(0, 1)], [man(1, fatigue=650), man(2)], [LEAGUE | {"date": "2026-08-23"}, other_league])[0])
+    assert first[1]["status"] == "bench_late"
+
+
+def test_a_replacement_never_needs_rest_himself():
+    got = by_id(plan([slot(0, 1)], [man(1, cond=80), man(2, ca=170, cond=70), man(3, ca=120)], [LEAGUE])[0])
+    assert got[1]["replacement"]["player_id"] == 3

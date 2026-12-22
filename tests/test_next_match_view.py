@@ -54,3 +54,9 @@ def test_our_fatigue_decides_rest(tmp_path):
     write_next_matches(conn, sid, DATA, "t")
     ours = next_match_view(conn, sid, TODAY)["matches"][0]["ours"]["players"]
     assert ours[0]["player_id"] == 7 and ours[0]["fatigue"] == 650 and ours[0]["status"] != "starts"
+
+
+def test_unreadable_league_tables_are_reported(tmp_path):
+    conn, sid = db(tmp_path)
+    write_next_matches(conn, sid, {**DATA, "league_tables": None}, "t")
+    assert "league_tables" in next_match_view(conn, sid, TODAY)["matches"][0]["missing"]

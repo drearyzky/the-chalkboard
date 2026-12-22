@@ -98,3 +98,18 @@ def test_read_refuses_a_save_that_moved_on(tmp_path):
     with pytest.raises(FmsaveError, match="Load it again first"):
         read(tmp_path, fake)
     assert not any("export" in a for a in fake.calls)
+
+
+def test_a_timeout_in_one_part_is_none_not_a_failed_read(tmp_path):
+    import subprocess
+    fake = FakeFmsave()
+    real = fake.__call__
+
+    def run(args, **kw):
+        if "export" in args and args[args.index("export") + 2] == "injuries" and "--club=501" in args:
+            raise subprocess.TimeoutExpired(args, 600)
+        if "chalkboard-fatigue" in args:
+            raise subprocess.TimeoutExpired(args, 600)
+        return real(args, **kw)
+    got = read(tmp_path, run)
+    assert got["opponents"]["501"]["injuries"] is None and got["fatigue"] == {}
