@@ -17,7 +17,15 @@ from pathlib import Path
 
 from backroom import competition_names as cn
 from backroom.ingest.safe_copy import safe_copy
-from backroom.model import HiddenAttrs, Injury, MentoringGroup, Player, SaveSnapshot, Staff, XiSlot
+from backroom.model import (
+    HiddenAttrs,
+    Injury,
+    MentoringGroup,
+    Player,
+    SaveSnapshot,
+    Staff,
+    XiSlot,
+)
 
 log = logging.getLogger(__name__)
 
@@ -289,6 +297,89 @@ def read_fatigue(run, cmd, copy: Path, out_dir: Path) -> dict[int, int]:
     except (FmsaveError, OSError, ValueError, KeyError, TypeError):
         log.warning("fatigue read failed", exc_info=True)
         return {}
+
+
+def next_fixtures(fixtures: list[dict], club_id: int, today: date, n: int = 2) -> list[dict]:
+    """Our first team's next `n` matches not yet played, on or after `today`, earliest first."""
+    out = []
+    for f in fixtures:
+        home = f.get("home_club_uid") == club_id and f.get("home_team_slot") == 0
+        away = f.get("away_club_uid") == club_id and f.get("away_team_slot") == 0
+        day = _date(f.get("date"))
+        if not (home or away) or f.get("home_goals") is not None or day is None or day < today:
+            continue
+        them = "away" if home else "home"
+        out.append({"date": day.isoformat(), "competition_id": f.get("competition_id"), "home": home,
+                    "opponent_id": f.get(f"{them}_club_uid"),
+                    "opponent": f.get(f"{them}_club_short_name") or f.get(f"{them}_club_name") or "?"})
+    return sorted(out, key=lambda f: f["date"])[:n]
+
+
+OPPONENT_TABLES = ("players", "player-season-stats", "injuries", "suspensions")
+_OPPONENT_KEYS = {"players": "players", "player-season-stats": "season", "injuries": "injuries",
+                  "suspensions": "suspensions"}
+
+
+def read_next_matches(path: Path, work_dir: Path, club_id: int, expected_date: date, run=subprocess.run,
+                      cmd: tuple[str, ...] | None = None) -> dict:
+    """What the Next match tab needs, read when the user asks: our next two first-team fixtures, every team's match
+    stats, league tables, our suspensions, our players' Fatigue, and each opponent's players, season stats, injuries
+    and suspensions. A part that can't be read is None; only the fixtures are required."""
+    cmd = cmd or resolve_fmsave()
+    copy = safe_copy(Path(path), Path(work_dir))
+    try:
+        game_date, _ = parse_info(_run(run, [*cmd, "info", str(copy)]))
+        if game_date != expected_date:
+            raise FmsaveError(f"Your save is now at game date {game_date or '?'}, but the app has {expected_date} "
+                              "loaded. Load it again first, then read the next matches.")
+        with tempfile.TemporaryDirectory(dir=work_dir) as tmp:
+            tmp = Path(tmp)
+            fixtures = next_fixtures(_export(run, cmd, copy, "fixtures", tmp), club_id, game_date)
+            parts = [("team_stats", "team-match-stats", "--all"), ("league_tables", "league-tables", "--all"),
+                     ("our_suspensions", "suspensions", "--managed-club")]
+            for opp in dict.fromkeys(f["opponent_id"] for f in fixtures):
+                parts += [((str(opp), _OPPONENT_KEYS[t]), t, f"--club={opp}") for t in OPPONENT_TABLES]
+
+            def read(i, table, scope):
+                out = tmp / f"part{i}"
+                out.mkdir(exist_ok=True)
+                try:
+                    return _export(run, cmd, copy, table, out, scope)
+                except (FmsaveError, OSError, ValueError) as e:
+                    return e
+            found, todo = {}, queue.Queue()
+            for i, part in enumerate(parts):
+                todo.put((i, part))
+
+            def work():
+                while True:
+                    try:
+                        i, (_key, table, scope) = todo.get_nowait()
+                    except queue.Empty:
+                        return
+                    found[i] = read(i, table, scope)
+            workers = [threading.Thread(target=work, daemon=True)   # not a ThreadPoolExecutor: see _read_tables
+                       for _ in range(max(1, min(4, (os.cpu_count() or 1) // 2)))]
+            for t in workers:
+                t.start()
+            for t in workers:
+                t.join()   # every run has ended before the save copy is deleted
+            data = {"fixtures": fixtures, "opponents": {str(o): {} for o in dict.fromkeys(f["opponent_id"] for f in fixtures)}}
+            for i, (key, table, scope) in enumerate(parts):
+                rows = found[i]
+                if isinstance(rows, Exception):   # once more with nothing else running
+                    rows = read(i, table, scope)
+                if isinstance(rows, Exception):
+                    log.warning("next-match read of %s %s failed: %s", table, scope, rows)
+                    rows = None
+                if isinstance(key, tuple):
+                    data["opponents"][key[0]][key[1]] = rows
+                else:
+                    data[key] = rows
+            data["fatigue"] = read_fatigue(run, cmd, copy, tmp)
+            return data
+    finally:
+        copy.unlink(missing_ok=True)
 
 
 # fmsave 0.16 CoachingCategory flag index → the app's training category.
