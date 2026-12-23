@@ -347,3 +347,16 @@ def test_context_uses_history_for_the_squad_too(tmp_path):
     finally:
         br.build_context = real
     assert seen["history"] is not None
+
+
+def test_counter_ideas_one_call_and_kept(save):
+    from tests.ai.test_context import MATCH
+    path, sid = save
+    c = FakeClient()
+    c.answer = "1. Defensive Line: Higher — their striker is slow."
+    br.run_counter_ideas(c, path, sid, MATCH, lambda p: None)
+    assert len(c.calls) == 1 and "Opp FC" in c.calls[0][-1]["content"] and "Mark Tighter" in c.calls[0][-1]["content"]
+    assert br.counter_ideas(path, sid)["text"] == c.answer
+    br.run_counter_ideas(c, path, sid, MATCH, lambda p: None)
+    with br._db(path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM next_match_ideas").fetchone() == (1,)

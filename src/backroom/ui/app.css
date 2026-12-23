@@ -497,3 +497,6 @@ ol.targets { margin: 0; padding-left: 20px; }
 .loading-bar { height: 8px; margin: 18px 0 16px; border-radius: 4px; background: var(--line); overflow: hidden; }
 #loading-fill { width: 0; height: 100%; border-radius: 4px; background: var(--accent); transition: width .4s; }
 #loading-cap { margin: 0; font-size: 15px; color: var(--text-dim); }
+
+/* Next match: clear space between the two matches */
+.next-match + .next-match { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }

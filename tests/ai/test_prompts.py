@@ -66,3 +66,13 @@ def test_system_prompt_agrees_with_the_data_it_gets():
 def test_system_prompt_wants_a_short_final_answer():
     # A real answer argued with itself ("Wait, let me re-read the table") for 6,800 characters and was cut off mid-row.
     assert "Write only the finished answer" in SYSTEM and "under 400 words" in SYSTEM
+
+
+def test_counter_brief_lists_every_instruction_name():
+    from backroom.ai.prompts import COUNTER_BRIEF, INSTRUCTIONS
+    names = [n for group in INSTRUCTIONS.values() for n in group]
+    assert "Defensive Line: Much Higher, Higher, Standard, Deeper, Much Deeper" in names
+    assert "Cross Engagement: Stop Crosses, Invite Crosses, Standard" in names
+    assert "Mark Tighter" in names
+    for n in names:
+        assert n in COUNTER_BRIEF, n

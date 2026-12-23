@@ -8,7 +8,7 @@ import functools
 import logging
 import sqlite3
 import threading
-from datetime import date
+from datetime import date, datetime
 import re
 from collections.abc import Mapping
 from dataclasses import asdict
@@ -18,7 +18,7 @@ from backroom.ai.client import PRESETS, AuthError, ChatClient, ProviderBusy, Pro
 from backroom.ai import backroom as br
 from backroom.ai.context import SLICES
 from backroom.ai.prompts import CHIPS
-from backroom.db.store import open_db, open_history, set_assignment, write_loan_history
+from backroom.db.store import open_db, open_history, set_assignment, write_loan_history, write_next_matches
 from backroom import competition_names as cn
 from backroom import money
 from backroom.library import LoadJobs, db_path_for, list_saves
@@ -27,8 +27,8 @@ from backroom.settings import DEFAULT_FLOORS, SecretStore, load_settings, update
 from backroom.metrics.scouting import floors_from
 from backroom.db.store import (PLAYER_NAME_MAX, apply_player_names, pool_count, read_player_names, set_player_name, write_league_season,
                                write_pool, write_shortlist, write_staff_pool)
-from backroom.ingest.fmsave_adapter import FmsaveError, iter_pool, read_league_season, read_staff_pool
-from backroom.views import (STAFF_JOBS, targets_view, match_rows, xi_strength, latest_snapshot, player_detail, pool_player_detail, pool_search, set_preferred_jobs, squad_rows, staff_detail,
+from backroom.ingest.fmsave_adapter import FmsaveError, iter_pool, read_league_season, read_next_matches, read_staff_pool
+from backroom.views import (STAFF_JOBS, next_match_view, targets_view, match_rows, xi_strength, latest_snapshot, player_detail, pool_player_detail, pool_search, set_preferred_jobs, squad_rows, staff_detail,
                             staff_rows, suggested_xi, xi_rows, loaned_out, staff_search, staff_pool_detail, loanee_history_rows, coach_grid_view,
                             planning_view, office_view)
 
@@ -80,7 +80,7 @@ def _pool_error(e, _key=None) -> str:
 class BackroomApi:
     def __init__(self, data_dir: Path, secrets: SecretStore, jobs: LoadJobs, os_name: str, home: PurePath,
                  env: Mapping[str, str], chat_factory=ChatClient, exists=lambda p: Path(p).exists(),
-                 pool_reader=None, season_reader=None, staff_reader=None):
+                 pool_reader=None, season_reader=None, staff_reader=None, next_reader=None):
         self._data_dir = Path(data_dir)
         self._secrets = secrets
         self._jobs = jobs
@@ -99,6 +99,9 @@ class BackroomApi:
                                               read_staff_pool(path, work_dir, expected_date=expected_date))
         self._season_reader = season_reader or (lambda path, work_dir, expected_date:
                                                 read_league_season(path, work_dir, expected_date=expected_date))
+        self._next = br.AiJobs(describe=_pool_error)   # its own jobs: a next-match read may run during a pool read
+        self._next_reader = next_reader or (lambda path, work_dir, club_id, expected_date:
+                                            read_next_matches(path, work_dir, club_id, expected_date))
         self._use_competition_names()
 
     # -- helpers ---------------------------------------------------------
@@ -770,6 +773,64 @@ class BackroomApi:
     @_safe
     def pool_status(self, job_id):
         return {"ok": True, **self._pool.status(str(job_id))}
+
+    @_safe
+    def get_next_match(self):
+        """Next match tab: the last "Read next matches" for this save, put together with our squad."""
+        def view(c, sid):
+            day = date.fromisoformat(c.execute("SELECT game_date FROM snapshots WHERE id = ?", (sid,)).fetchone()[0])
+            return next_match_view(c, sid, day)
+        out = self._view(view)
+        if not out["ok"]:
+            return out
+        db, sid = self._save_target()
+        return {**out, **out.pop("rows"), "busy": self._next.busy(), "ideas": br.counter_ideas(db, sid)}
+
+    @_safe
+    def start_counter_ideas(self):
+        """AI counter ideas for the first of the next matches, from the last "Read next matches"."""
+        client = self._client()
+        db, sid = self._save_target()
+        conn = open_db(db)
+        try:
+            day = date.fromisoformat(conn.execute("SELECT game_date FROM snapshots WHERE id = ?", (sid,)).fetchone()[0])
+            matches = next_match_view(conn, sid, day)["matches"]
+        finally:
+            conn.close()
+        if not matches:
+            raise ValueError("Press Read next matches first")
+        return self._start(lambda progress: br.run_counter_ideas(client, db, sid, matches[0], progress))
+
+    @_safe
+    def start_next_match_read(self):
+        db, sid = self._save_target()
+        save = Path(self._settings().last_save_path)
+        conn = open_db(db)
+        try:
+            head = self._header(conn, sid)
+        finally:
+            conn.close()
+        club_id, loaded_date = head["club_id"], date.fromisoformat(head["game_date"])
+        work = self._data_dir / "work"
+        work.mkdir(parents=True, exist_ok=True)
+
+        def job(progress):
+            progress("Reading your next two opponents…")
+            data = self._next_reader(save, work, club_id, loaded_date)
+            c = open_db(db)   # this thread's own connection, on the save the job started with
+            try:
+                write_next_matches(c, sid, data, datetime.now().strftime("%Y-%m-%d %H:%M"))
+            finally:
+                c.close()
+            return len(data.get("fixtures") or [])
+        try:
+            return {"ok": True, "job_id": self._next.start(job)}
+        except RuntimeError:
+            raise ValueError("The next matches are already being read") from None
+
+    @_safe
+    def next_match_status(self, job_id):
+        return {"ok": True, **self._next.status(str(job_id))}
 
     @_safe
     def get_office(self):

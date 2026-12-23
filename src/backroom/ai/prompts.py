@@ -83,3 +83,74 @@ COMPACT_BRIEF = (
     + "; ".join(f"{a['title']} ({a['brief']})" for a in AGENTS)
     + ". Keep each section under 120 words."
 )
+
+
+# FM27's instruction names, as the user copied them from the game's tactics screens (2026-12-22).
+INSTRUCTIONS = {
+    "In-possession team instructions": [
+        "Passing Directness: Much Shorter, Shorter, Standard, Slightly More Direct, More Direct, Much More Direct",
+        "Tempo: Much Lower, Lower, Standard, Higher, Much Higher",
+        "Attacking Width: Much Narrower, Narrower, Standard, Wider, Much Wider",
+        "Attacking Transition: Counter-Attack, Hold Shape",
+        "Creative Freedom: Be More Expressive, Standard, Be More Disciplined",
+        "Time Wasting: Never, Standard, Sometimes, Frequently",
+        "Play for Set Pieces: On, Off",
+        "Build-Up Strategy: Play Out of Defence, Play Through Press",
+        "GK Distribution: Take Short Kicks, Take Long Kicks, Roll It Out, Throw It Long",
+        "GK Distribution Speed: Distribute Quickly, Standard, Slow Pace Down",
+        "GK Distribution Target: Centre-Backs, Full-Backs, Playmaker, Target Forward, Over Opposition Defence",
+        "Progress Through: Left Flank, Middle, Right Flank, Both Flanks, Standard",
+        ("Supporting Runs: Overlap Left, Overlap Right, Overlap Both Flanks, Underlap Left, Underlap Right, "
+         "Underlap Both Flanks"),
+        "Dribbling: Run At Defence, Dribble Less",
+        "Pass Reception: Pass Into Space",
+        "Patience: Work Ball Into Box, Hit Early Crosses",
+        "Shots from Distance: Shoot On Sight, Standard",
+        "Crossing Style: Low Crosses, Whipped Crosses, Floated Crosses, Mixed Crosses",
+    ],
+    "Out-of-possession team instructions": [
+        "Line of Engagement: High Press, Mid Block, Low Block",
+        "Defensive Line: Much Higher, Higher, Standard, Deeper, Much Deeper",
+        "Defensive Line Behaviour: Step Up More, Drop Off More",
+        "Trigger Press: Much Less Often, Less Often, Standard, More Often, Much More Often",
+        "Defensive Transition: Counter-Press, Regroup",
+        "Prevent Short GK Distribution: Yes, No",
+        "Pressing Traps: Trap Inside, Trap Outside, Standard",
+        "Tackling: Get Stuck In, Standard, Stay On Feet",
+        "Cross Engagement: Stop Crosses, Invite Crosses, Standard",
+    ],
+    "Player instructions": [
+        "Arrive Late In The Box", "Attack The Defensive Line", "Target Near Post", "Target Far Post",
+        "Target Central Areas", "Get Further Forward", "Hold Position", "Stay Wider", "Sit Narrower",
+        "Moves Into Channels", "Roam From Position", "Dribble More", "Dribble Less", "Cut Inside With Ball",
+        "Run Wide With Ball", "Hold Up Ball", "Pass It Shorter", "More Direct Passes", "More Risky Passes",
+        "Fewer Risky Passes", "Shoot More Often", "Shoot Less Often", "Cross More Often", "Cross Less Often",
+        "Cross From Deep", "Cross From Byline", "Cross Aim Near Post", "Cross Aim Centre", "Cross Aim Far Post",
+        "Cross Aim Target Forward", "Trigger Press More Often", "Trigger Press Less Often", "Mark Tighter",
+        "Tackle Harder", "Ease Off Tackles", "Take Quick Throws", "Take Long Kicks", "Distribute To Defenders",
+        "Distribute To Specific Teammate",
+    ],
+    "In-match team tweaks": [
+        "Press Aggressively", "Press Less Aggressively", "Exploit the Width", "Go Narrower", "Play With More Urgency",
+        "Play With More Patience", "Get Physical", "Take a Breather", "Disrupt", "Play Out From the Back", "Go Long",
+        "Throw the Kitchen Sink", "Shut Up Shop", "Swap Wings", "GK To Go Up On Set-Pieces",
+    ],
+    "In-match player tweaks": [
+        "Make Something Happen", "Keep It Simple", "Express Yourself", "Stick to the Plan", "Engage Your Opponent",
+        "Ease Off",
+    ],
+}
+
+COUNTER_BRIEF = (
+    "You are the assistant manager preparing the next match. From the match facts above, suggest how to counter "
+    "this opponent and where to hurt them. Use ONLY these FM27 instruction names and options, exactly as written "
+    "(never instructions from older FM versions):\n"
+    + "\n".join(f"{group}:\n" + "\n".join(f"- {n}" for n in names) for group, names in INSTRUCTIONS.items())
+    + "\n\nWrite three short parts with these headings: Out of possession (team instructions that stop how they "
+    "attack and their danger players), In possession (team instructions that attack where they are weak), "
+    "Player instructions (which of our players, by name, gets which instruction and why, from his attributes). "
+    "Match instructions to attributes: e.g. a high line needs pace in our defence, Get Stuck In needs tackling and "
+    "aggression, pressing more needs stamina and work rate. "
+    "Give each suggestion as 'Instruction: option — reason from the facts' in one line. At most 10 suggestions. "
+    "Where a fact is not known, don't build on it. Say nothing about formations or roles: those are not in the facts."
+)

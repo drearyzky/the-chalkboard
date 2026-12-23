@@ -99,7 +99,7 @@ function show(view) {
   document.querySelectorAll(".rail-item").forEach((b) => b.classList.toggle("is-on", b.dataset.view === view));
   closePanel();
   endTour(false);
-  const loads = { squad: loadSquad, staff: loadStaff, backroom: loadBackroom, scouting: loadScouting, matches: loadMatches, office: loadOffice };
+  const loads = { squad: loadSquad, staff: loadStaff, backroom: loadBackroom, scouting: loadScouting, matches: loadMatches, nextmatch: loadNextMatch, office: loadOffice };
   if (view === "staff" && !$("#coach-grid").hidden) loadCoachGrid();
   Promise.resolve(loads[view] && loads[view]()).catch(() => {}).then(() => {
     if (state.view === view && shouldTour(view, (state.prefs && state.prefs.tours_seen) || [], !!state.save, tourBusy())) startTour(view);
@@ -525,6 +525,88 @@ function setOfficeBadge(n) {
   if (!b) return;
   b.textContent = n ? String(n) : ""; b.hidden = !n;
   b.title = n ? `${n} promise${n > 1 ? "s" : ""} due within 30 days or overdue` : "";
+}
+
+/* ---------- Next match: the opponent and our XI for the next two first-team matches ---------- */
+const STYLE_NAMES = { possession_percent: "Possession %", crosses_attempted: "Crosses", shots_outside_box: "Shots from outside the box",
+  progressive_passes: "Progressive passes", final_third_passes: "Passes into the final third", offsides: "Offsides" };
+const SIDE_NAMES = { L: "left", R: "right", C: "centre" };
+function nextMatchHtml(v) {
+  if (!v || v.ok === false) return `<p class="muted">${esc((v && v.error) || "Load a save first.")}</p>`;
+  if (!v.read_at) return '<p class="empty">Press <b>Read next matches</b> to read your next two opponents from your save. It takes a minute or two.</p>';
+  if (!v.matches.length) return '<p class="empty">No first-team match found in your save after today.</p>';
+  const notRead = '<p class="muted">This part couldn\'t be read from your save.</p>';
+  const xiHtml = (t) => !t ? notRead : `<p class="muted small">${t.guess_from_ability ? "Guess from ability only (no league matches yet)"
+      : `Based on ${t.based_on} league matches`} · shape (a guess): ${esc(t.shape)}</p>
+    <ul class="next-list">${t.xi.map((x) => `<li><span class="mini-chip">${esc(POS_LABEL[x.position] || x.position || "?")}</span> ${esc(x.name)}</li>`).join("")}</ul>`;
+  const styleHtml = (st) => !st ? notRead : !st.length ? '<p class="muted">No league matches yet to compare.</p>'
+    : `<table class="grid next-style"><tr><th>Per match</th><th>Them</th><th>Their league</th><th></th></tr>${st.map((r) =>
+      `<tr><td>${esc(STYLE_NAMES[r.stat] || r.stat)}</td><td>${r.theirs}</td><td>${r.league}</td><td>${r.word ? `<span class="tag tag-accent">${esc(r.word)}</span>` : ""}</td></tr>`).join("")}</table>`;
+  const dangerHtml = (d) => !d ? notRead : !d.length ? '<p class="muted">No clear danger player.</p>'
+    : `<ul class="next-list">${d.map((x) => `<li><b>${esc(x.name)}</b> · ${esc(POS_LABEL[x.position] || x.position || "?")}, plays on the ${SIDE_NAMES[x.side] || "centre"}${x.from_attributes ? ' <span class="muted small">(from attributes: few league minutes)</span>' : ""}</li>`).join("")}</ul>`;
+  const status = (p) => p.status === "out" ? "out (injured or suspended)"
+    : p.status === "rest" ? (p.minutes === 0 ? "rest him: keep him fresh for the bigger match" : "needs rest")
+    : p.status === "bench_late" ? "needs rest · on the bench, use for the last 20–30 minutes only"
+    : p.minutes ? `starts · take off around minute ${p.minutes}` : "starts";
+  const oursHtml = (o) => `<table class="grid next-ours"><tr><th>Player</th><th>Advice</th><th>Instead</th><th>Condition</th><th>Sharpness</th><th>Fatigue</th><th>Minutes, last 14 days</th></tr>${o.players.map((p) =>
+    `<tr><td>${esc(p.name)}</td><td>${esc(status(p))}</td><td>${p.replacement ? esc(p.replacement.name) : ""}</td><td>${p.condition ?? "?"}%</td><td>${p.sharpness ?? "?"}%</td><td>${p.fatigue ?? "?"}</td><td>${p.load}</td></tr>`).join("")}</table>`;
+  const one = (m) => {
+    const head = `<h2>${esc(m.opponent)} ${m.home ? "(home)" : "(away)"} · ${esc(m.date)}${m.competition ? ` · ${esc(m.competition)}` : ""}</h2>`;
+    const missing = m.missing && m.missing.length ? `<p class="muted small">Some parts couldn't be read: ${m.missing.map(esc).join(", ")}.</p>` : "";
+    const out = m.out && m.out.length ? `<p class="small">Out: ${m.out.map((o) => esc(o.name)).join(", ")}</p>` : "";
+    let body = `<h3>Their likely XI</h3>${xiHtml(m.their_xi)}${out}<h3>Where they attack</h3>${styleHtml(m.style)}<h4>Danger players</h4>${dangerHtml(m.danger)}`;
+    if (m.full) {
+      const gaps = !m.gaps ? notRead : !m.gaps.length ? '<p class="muted">No clear physical edge for your attackers.</p>'
+        : `<ul class="next-list">${m.gaps.map((g) => `<li>${esc(g.our)} beats ${esc(g.their)} on ${esc(words(g.attr))} by ${g.gap}</li>`).join("")}</ul>`;
+      const d = m.defending;
+      const def = !d ? notRead : `<p class="small">Mistakes leading to a goal: ${d.mistakes}${d.pressures_per_90 !== null ? ` · pressures per 90: ${d.pressures_per_90}` : ""}</p>${d.players.filter((p) => p.yellow_cards).length
+        ? `<p class="small">Yellow cards: ${d.players.filter((p) => p.yellow_cards).map((p) => `${esc(p.name)} ${p.yellow_cards}`).join(", ")}</p>` : ""}`;
+      body += `<h3>Where to hurt them</h3>${gaps}${def}`;
+    }
+    const ideas = !m.full ? "" : `<h3>How to counter them</h3>${v.ideas ? `<div class="advice"><p class="muted small">Ideas — check them against what you see in FM.</p>${renderMessage(v.ideas.text)}</div>` : ""}
+      <p><button class="btn" id="next-ideas">${v.ideas ? "Ask again" : "Ask the assistant manager"}</button> <span id="next-ideas-status" class="muted small" role="status"></span></p>`;
+    return `<section class="next-match">${head}${missing}${body}${ideas}<h3>Our XI</h3>${oursHtml(m.ours)}</section>`;
+  };
+  return `<p class="muted small">Read ${esc(v.read_at)}. Guesses from your save, not FM's own scouting.</p>${v.matches.map(one).join("")}`;
+}
+async function loadNextMatch() {
+  const v = await api.get_next_match();
+  $("#next-match").innerHTML = nextMatchHtml(v);
+  $("#next-read").textContent = v && v.read_at ? "Read again" : "Read next matches";
+  const b = $("#next-ideas");
+  if (b) b.addEventListener("click", askCounterIdeas);
+}
+async function askCounterIdeas() {
+  const status = $("#next-ideas-status");
+  const res = await api.start_counter_ideas();
+  if (!res.ok) { status.textContent = res.error; return; }
+  $("#next-ideas").disabled = true;
+  status.textContent = "The assistant manager is writing…";
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1000));
+    let st;
+    try { st = await api.ai_status(res.job_id); } catch (e) { st = { state: "error", error: "Lost contact with the app. Try again." }; }
+    if (st.state === "running") { if (st.progress && st.progress.startsWith("Waiting")) status.textContent = `${st.progress}…`; continue; }
+    if (st.state === "error") { $("#next-ideas").disabled = false; status.textContent = st.error || "The AI didn't answer. Try again."; return; }
+    return loadNextMatch();
+  }
+}
+async function readNextMatches() {
+  const res = await api.start_next_match_read();
+  const status = $("#next-status");
+  if (!res.ok) { status.textContent = res.error; return; }
+  $("#next-read").disabled = true;
+  status.textContent = "Reading your next two opponents…";
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 700));
+    let st;
+    try { st = await api.next_match_status(res.job_id); } catch (e) { st = { state: "error", error: "Lost contact with the app. Try again." }; }
+    if (st.state === "running") { if (st.progress) status.textContent = st.progress; continue; }
+    $("#next-read").disabled = false;
+    if (st.ok === false || st.state === "error") { status.textContent = st.error || "Reading the next matches failed. Try again."; return; }
+    status.textContent = "";
+    return loadNextMatch();
+  }
 }
 
 /* ---------- info panel ---------- */
@@ -1537,6 +1619,10 @@ const TOURS = {
     { sel: "#pool-filters", title: "Search", text: "Filter by position, role, stars, age, potential, value and contract. 'Hidden floors' are set in Settings." },
     { sel: "#scout-switch", title: "Targets", text: "For your weakest starters, the app suggests better players: ideal ones, and realistic ones within your transfer budget and wage room." },
   ],
+  nextmatch: [
+    { sel: "#next-read", title: "Read your next opponents", text: "Reads your next two first-team opponents from your save. Read again after you save a new day in FM." },
+    { sel: "#next-match", title: "Them and us", text: "Their likely XI, how they attack and where they're weak are guesses from the save. Our XI says who needs rest, who comes on late and how long to play someone before a bigger match." },
+  ],
   office: [
     { sel: "#office", title: "Your desk", text: "Bids, board objectives, promises you've made to players, and board requests, all from your save. The number on the Office tab counts promises due within 30 days or overdue." },
   ],
@@ -1797,6 +1883,7 @@ function wire() {
   $("#copy-prompt").addEventListener("click", copyPrompt);
   $("#chat-unpin").addEventListener("click", () => pinBriefing(null));
   $("#pool-read").addEventListener("click", readPool);
+  $("#next-read").addEventListener("click", readNextMatches);
   $("#f-position").addEventListener("change", fillRoles);
   $("#pool-filters").addEventListener("submit", (e) => { e.preventDefault(); searchPool(true); });
   $("#pool-prev").addEventListener("click", () => searchPool(false, (state.poolPage || 0) - 1));

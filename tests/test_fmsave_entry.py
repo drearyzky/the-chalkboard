@@ -1,4 +1,5 @@
 """backroom-fmsave.exe: the fmsave CLI inside the installed app, run exactly like `python -m fmsave`."""
+import struct
 import sys
 
 from backroom import fmsave_entry
@@ -100,3 +101,90 @@ def test_patch_does_nothing_when_fmsave_has_changed(monkeypatch):
     monkeypatch.delattr(training, "_read_week")
     fmsave_entry.patch_training()   # no error: plain fmsave runs
     assert not hasattr(training, "_read_week")
+
+
+def _fake_save(monkeypatch, condition_offset=110):
+    """A save with two player records whose fatigue sits at sharpness (106) + 2."""
+    import contextlib
+    import struct
+    import types
+
+    import fmsave
+    buf = bytearray(400)
+    struct.pack_into("<h", buf, 108, -500)
+    struct.pack_into("<h", buf, 308, 513)
+    layout = types.SimpleNamespace(match_sharpness_offset=106, condition_offset=condition_offset)
+    records = types.SimpleNamespace(record_offsets=[0, 200], uids=[11, 22], layout=layout)
+    context = types.SimpleNamespace(player_records=lambda: records,
+                                    section=lambda name: contextlib.nullcontext(bytes(buf)))
+
+    @contextlib.contextmanager
+    def fake_open(path):
+        yield types.SimpleNamespace(_context=context)
+    monkeypatch.setattr(fmsave, "open", fake_open)
+
+
+def test_fatigue_is_read_between_sharpness_and_condition(monkeypatch):
+    _fake_save(monkeypatch)
+    assert fmsave_entry.fatigue_by_uid("x.fm") == {11: -500, 22: 513}
+
+
+def test_fatigue_gives_nothing_when_the_layout_moved(monkeypatch):
+    _fake_save(monkeypatch, condition_offset=112)
+    assert fmsave_entry.fatigue_by_uid("x.fm") == {}
+
+
+def test_fatigue_command_writes_json(monkeypatch, tmp_path):
+    import json
+    _fake_save(monkeypatch)
+    out = tmp_path / "f.json"
+    assert fmsave_entry.main(["chalkboard-fatigue", "x.fm", "-o", str(out)]) == 0
+    assert json.loads(out.read_text(encoding="utf-8")) == [{"player_uid": 11, "fatigue": -500},
+                                                           {"player_uid": 22, "fatigue": 513}]
+
+
+def test_stray_0x07_after_a_flagged_week_is_stepped_over_too(monkeypatch):  # FM27 27.2.1 save, 31 December 2026
+    from fmsave._layouts.fm27_27_2_0 import TRAINING  # 27.2.1 reuses it
+    from fmsave.readers import training
+    monkeypatch.setattr(training, "_read_week", training._read_week)
+    fmsave_entry.patch_training()
+    first, second = _week(TRAINING, 1), _week(TRAINING, 0)
+    _, end = training._read_week(first + b"\x07" + second, 0, TRAINING, "x.fm")
+    assert end == len(first) + 1
+    assert training._read_week(first + b"\x09" + second, 0, TRAINING, "x.fm")[1] == len(first)   # only bytes seen in saves
+
+
+def _last_week_then_tail(monkeypatch, tail_flag, weeks=1):
+    """A block's last weekly record, its 33-byte tail ending in `tail_flag`, 9 extra bytes, then the group count."""
+    from fmsave._layouts.fm27_27_2_0 import TRAINING
+    from fmsave.readers import training
+    monkeypatch.setattr(training, "_read_week", training._read_week)
+    monkeypatch.setattr(training, "_read_word", training._read_word)
+    fmsave_entry.patch_training()
+    week = _week(TRAINING, 0)
+    tail = bytes(TRAINING.block_tail_bytes - 1) + bytes([tail_flag])
+    section = (struct.pack("<I", weeks) + week * weeks + tail + bytes([3, 1, 2, 3, 4, 5, 6, 7, 8])
+               + struct.pack("<I", 0))
+    training._read_word(section, 0, "a block's week count", "x.fm")
+    pos = 4
+    for _ in range(weeks):
+        _, pos = training._read_week(section, pos, TRAINING, "x.fm")
+    return pos, 4 + len(week) * weeks
+
+
+def test_nine_bytes_after_a_flagged_block_tail_are_stepped_over(monkeypatch):  # FM27 27.2.0 save B; stefg27 on #172
+    end, week_end = _last_week_then_tail(monkeypatch, 1)
+    assert end == week_end + 9
+
+
+def test_unflagged_block_tail_and_earlier_weeks_read_as_before(monkeypatch):
+    assert _last_week_then_tail(monkeypatch, 0)[0] == _last_week_then_tail(monkeypatch, 0)[1]
+
+
+def test_only_the_last_week_of_a_block_looks_at_the_tail(monkeypatch):
+    end, week_end = _last_week_then_tail(monkeypatch, 1, weeks=2)
+    assert end == week_end + 9   # the first of the two weeks is not shifted
+
+
+def test_stray_0x03_is_stepped_over_too():  # seen by stefg27 on #172
+    assert 0x03 in fmsave_entry.STRAY_BYTES

@@ -15,8 +15,8 @@ from pathlib import Path
 
 from backroom.ai.client import AuthError, ProviderBusy, ProviderError, ProviderTimeout, QuotaExceeded, RequestTooLarge, export_prompt_bundle
 from backroom.ai.handbook import handbook_for
-from backroom.ai.context import BRIEFING_LIMIT, CONTEXT_LIMIT, build_context
-from backroom.ai.prompts import AGENTS, COMPACT_BRIEF, SYSTEM
+from backroom.ai.context import BRIEFING_LIMIT, CONTEXT_LIMIT, build_context, next_match_lines
+from backroom.ai.prompts import AGENTS, COMPACT_BRIEF, COUNTER_BRIEF, SYSTEM
 from backroom.db.store import HISTORY_DB, open_db
 
 HISTORY_TURNS = 6
@@ -282,3 +282,21 @@ def run_briefing(client, db_path, snapshot_id: int, mode: str, progress) -> int:
 
 def prompt_bundle(db_path, snapshot_id: int, text: str, slices: set[str]) -> str:
     return export_prompt_bundle(SYSTEM, _context(db_path, snapshot_id, slices), text)
+
+
+def run_counter_ideas(client, db_path, snapshot_id: int, match: dict, progress) -> str:
+    """AI counter ideas for the next match (a next_match_view entry), kept per snapshot."""
+    progress("Assistant manager")
+    facts = "\n".join(next_match_lines(match))
+    text = _complete(client, [{"role": "system", "content": SYSTEM},
+                              {"role": "user", "content": f"Match facts:\n{facts}\n\n{COUNTER_BRIEF}"}], progress)
+    with _db(db_path) as conn:
+        conn.execute("INSERT OR REPLACE INTO next_match_ideas (snapshot_id, created_at, text) VALUES (?, ?, ?)",
+                     (snapshot_id, _now(), text))
+    return text
+
+
+def counter_ideas(db_path, snapshot_id: int) -> dict | None:
+    with _db(db_path) as conn:
+        row = conn.execute("SELECT text, created_at FROM next_match_ideas WHERE snapshot_id = ?", (snapshot_id,)).fetchone()
+    return {"text": row[0], "created_at": row[1]} if row else None

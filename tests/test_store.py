@@ -78,3 +78,31 @@ def test_pool_keeps_origin(tmp_path):
     rec = _j.loads(open("tests/fixtures/fmsave/players.json").read())[0]
     row = map_pool_player(rec)
     assert _j.loads(row["origin_json"])["club_nation_id"] == 170
+
+
+def test_next_matches_are_kept_and_replaced(tmp_path):
+    from backroom.db.store import read_next_matches_row, write_next_matches
+    conn = open_db(tmp_path / "s.db")
+    sid = write_snapshot(conn, make_snapshot())
+    write_next_matches(conn, sid, {"fixtures": [1], "fatigue": {}}, "2026-08-10T10:00")
+    write_next_matches(conn, sid, {"fixtures": [2], "fatigue": {}}, "2026-08-10T11:00")
+    assert read_next_matches_row(conn, sid) == {"read_at": "2026-08-10T11:00", "data": {"fixtures": [2], "fatigue": {}}}
+    assert conn.execute("SELECT COUNT(*) FROM next_matches").fetchone() == (1,)
+    assert read_next_matches_row(conn, sid + 1) is None
+
+
+def test_fatigue_is_set_on_our_players(tmp_path):
+    from backroom.db.store import write_next_matches
+    conn = open_db(tmp_path / "s.db")
+    sid = write_snapshot(conn, make_snapshot(players=[make_player(id=7), make_player(id=8)]))
+    write_next_matches(conn, sid, {"fatigue": {"7": 450}}, "t")
+    assert dict(conn.execute("SELECT player_id, fatigue FROM players").fetchall()) == {7: 450, 8: None}
+
+
+def test_old_database_gets_fatigue_column(tmp_path):
+    import sqlite3
+    old = sqlite3.connect(tmp_path / "s.db")
+    old.execute("CREATE TABLE players (snapshot_id INTEGER, player_id INTEGER, name TEXT, PRIMARY KEY (snapshot_id, player_id))")
+    old.commit(); old.close()
+    conn = open_db(tmp_path / "s.db")
+    assert "fatigue" in {r[1] for r in conn.execute("PRAGMA table_info(players)")}

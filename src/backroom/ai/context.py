@@ -406,3 +406,67 @@ def build_context(conn: sqlite3.Connection, snapshot_id: int, slices: set[str], 
         lines.append(f"({len(squad) - kept} rows left out to fit the AI's limit)")
     squad_text = "\n".join(lines)
     return ("\n".join(head) + squad_text + ("\n" + "\n".join(fixed) if fixed else ""))[:limit]
+
+
+STYLE_LABELS = {"possession_percent": "possession %", "crosses_attempted": "crosses", "shots_outside_box":
+                "shots from outside the box", "progressive_passes": "progressive passes",
+                "final_third_passes": "passes into the final third", "offsides": "offsides"}
+STATUS_WORDS = {"starts": "starts", "rest": "needs rest", "bench_late": "needs rest, bench for the last 20-30 minutes",
+                "out": "out (injured or suspended)"}
+
+
+def next_match_lines(m: dict) -> list[str]:
+    """One next match (a next_match_view entry) as facts for the counter-ideas prompt."""
+    unknown = "not known (couldn't be read from the save)"
+    out = [f"Next match: {m['opponent']} ({'home' if m['home'] else 'away'}), {m['date']}, {m.get('competition') or '?'}."]
+    t = m.get("their_xi")
+    if t:
+        how = "guess from ability only" if t["guess_from_ability"] else f"from {t['based_on']} league matches"
+        out.append(f"Their likely XI ({how}, shape a guess: {t['shape']}): "
+                   + "; ".join(f"{x['name']} {x.get('position') or '?'}{x.get('side') or ''}" for x in t["xi"]))
+    else:
+        out.append(f"Their likely XI: {unknown}")
+    if m.get("out"):
+        out.append("They are missing: " + ", ".join(o["name"] for o in m["out"]))
+    st = m.get("style")
+    if st is None:
+        out.append(f"How they attack: {unknown}")
+    elif st:
+        out.append("How they attack, per match, them vs their league average: " + "; ".join(
+            f"{STYLE_LABELS.get(r['stat'], r['stat'])} {r['theirs']} vs {r['league']}" + (f" ({r['word']})" if r["word"] else "")
+            for r in st))
+    d = m.get("danger")
+    if d is None:
+        out.append(f"Danger players: {unknown}")
+    elif d:
+        out.append("Danger players: " + "; ".join(
+            f"{x['name']} {x.get('position') or '?'}{x.get('side') or ''}"
+            + (" (by attributes)" if x.get("from_attributes") else
+               " (per 90: " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in (x.get("per_90") or {}).items()) + ")")
+            for x in d))
+    if m.get("full"):
+        g = m.get("gaps")
+        out.append(f"Where our attackers beat their defenders: {unknown}" if g is None else
+                   "Where our attackers beat their defenders: " + ("; ".join(
+                       f"{x['our']} beats {x['their']} on {x['attr'].replace('_', ' ')} by {x['gap']}" for x in g) or "no clear edge"))
+        df = m.get("defending")
+        if df is None:
+            out.append(f"Their defending: {unknown}")
+        else:
+            out.append(f"Their defending: {df['mistakes']} mistakes leading to a goal; pressures per 90 "
+                       f"{df['pressures_per_90'] if df['pressures_per_90'] is not None else '?'}; "
+                       + "; ".join(f"{p['name']} {p['yellow_cards']} yellows, {p['fouls_per_90']} fouls per 90"
+                                   for p in df["players"] if p["yellow_cards"] or p["fouls_per_90"]))
+    ours = (m.get("ours") or {}).get("players") or []
+    out.append("Our XI: " + "; ".join(
+        p["name"] + " " + STATUS_WORDS.get(p["status"], p["status"])
+        + (f" (take off around minute {p['minutes']})" if p.get("minutes") else "")
+        + (f", replaced by {p['replacement']['name']}" if p.get("replacement") else "") for p in ours))
+    for side, label in (("ours", "Our players' key attributes (1-20)"), ("theirs", "Their likely XI's key attributes (1-20)")):
+        rows = {n: a for n, a in ((m.get("attributes") or {}).get(side) or {}).items() if a}
+        if rows:
+            out.append(f"{label}:")
+            out += [f"- {n}: " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in a.items()) for n, a in rows.items()]
+    if m.get("missing"):
+        out.append("Not read from the save: " + ", ".join(m["missing"]))
+    return out
