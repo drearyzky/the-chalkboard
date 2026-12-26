@@ -53,3 +53,14 @@ def test_preview_marks_every_tour_as_seen():
     tabs = set(re.findall(r'data-tour="(\w+)"', js))
     seen = re.search(r"tours_seen: (\[.*?\])", (PREVIEW / "fake_api.js").read_text(encoding="utf-8"))
     assert seen and tabs and set(json.loads(seen.group(1))) == tabs   # an open tour covers the buttons
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_first_search_results_have_their_own_names():
+    js = """const fs = require('fs'); globalThis.window = {}; globalThis.location = { search: '' };
+      (0, eval)(fs.readFileSync(process.argv[1], 'utf8'));
+      window.pywebview.api.search_pool({}).then((v) => console.log(JSON.stringify(v.rows.slice(0, 9).map((r) => r.name))));"""
+    out = subprocess.run(["node", "-e", js, "--", str(PREVIEW / "fake_api.js")], capture_output=True, text=True,
+                         encoding="utf-8", check=True)
+    names = json.loads(out.stdout)
+    assert len(set(names)) == 9 and not any(c.isdigit() for name in names for c in name)

@@ -39,6 +39,8 @@
     ({ id: 900 + i, name, club_name, age, positions, role, position, stars, ca, pa, growth: pa - ca, consistency, important_matches, injury_proneness, professionalism, pressure, floors: true, transfer_value, release_clause, contract_end, wage: 50000, on_loan,
        league_minutes: [2410, 1880, 960, 1320][i], league_goals: [3, 1, 0, 2][i], league_xg: [1.9, 1.6, 0.4, 2.8][i],
        conversion: [14, 6, 0, 9][i] }));
+  const FIRST = ["Whiteley", "Jonas", "Ivo", "Marco", "Teodor", "Callum", "Rafe", "Emil"], LAST = ["Ferreira", "Wilde", "Brandt", "Lenz", "Holloway", "Sorrel", "Quarry"];
+  const poolName = (i) => `${FIRST[i % 8]} ${LAST[i % 7]}`;   // 8 x 7: no name repeats in the 48 rows
   window.pywebview = { api: {
     get_matches: async () => ({ ok: true, summary: { played: 6, won: 4, drawn: 1, lost: 1, goals_for: 14, goals_against: 5, team_rating: 7.08, shots: 83, xg: 11.35, xga: 5.6, xa: 8.4, mlg: 3 },
       matches: [["2026-09-27", "La Liga", true, "Harbour City", 3, 0, 7.42, 2.61, 64, 18, 8], ["2026-09-20", null, false, "Eastgate United", 1, 2, 6.71, 1.12, 55, 11, 3],
@@ -118,7 +120,7 @@
       hidden: { consistency: 13, dirtiness: 6, important_matches: 12, injury_proneness: 8, versatility: 12, adaptability: 15, ambition: 14, loyalty: 12, pressure: 12, professionalism: 14, sportsmanship: 12, temperament: 14, controversy: 8 },
       position_ratings: { GK: 1, DR: 1, DC: 1, DL: 1, WBR: 1, WBL: 1, DM: 9, MR: 16, MC: 18, ML: 10, AMR: 18, AMC: 20, AML: 12, ST: 12 }, best_positions: ["AMC", "MC", "AMR", "MR"] }; },
     get_pool: async () => ({ ok: true, count: 12282, built_for: "2027-05-23", roles: { DR: ["Full-Back", "Inside Full-Back", "Wing-Back"], WBR: ["Wing-Back", "Advanced Wing-Back"], ST: ["Centre Forward", "Channel Forward"] } }),
-    search_pool: async (f, r, s, page) => ({ ok: true, total: 1501, page: page || 0, pages: 8, rows: Array.from({ length: 48 }, (_, i) => ({ ...pool[i % pool.length], id: 900 + i, name: `${pool[i % pool.length].name} ${i + 1}` })) }),
+    search_pool: async (f, r, s, page) => ({ ok: true, total: 1501, page: page || 0, pages: 8, rows: Array.from({ length: 48 }, (_, i) => ({ ...pool[i % pool.length], id: 900 + i, name: poolName(i) })) }),
     name_player: async () => ({ ok: true }),
     get_plan: async () => {
       const M = (id, name, age, squad, stars, extra = {}) => ({ player_id: id, name, age, squad, ca: 140, stars, projected: false, basis: null, tags: [], stats: null, ...extra });
