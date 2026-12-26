@@ -39,6 +39,8 @@
     ({ id: 900 + i, name, club_name, age, positions, role, position, stars, ca, pa, growth: pa - ca, consistency, important_matches, injury_proneness, professionalism, pressure, floors: true, transfer_value, release_clause, contract_end, wage: 50000, on_loan,
        league_minutes: [2410, 1880, 960, 1320][i], league_goals: [3, 1, 0, 2][i], league_xg: [1.9, 1.6, 0.4, 2.8][i],
        conversion: [14, 6, 0, 9][i] }));
+  const FIRST = ["Whiteley", "Jonas", "Ivo", "Marco", "Teodor", "Callum", "Rafe", "Emil"], LAST = ["Ferreira", "Wilde", "Brandt", "Lenz", "Holloway", "Sorrel", "Quarry"];
+  const poolName = (i) => `${FIRST[i % 8]} ${LAST[i % 7]}`;   // 8 x 7: no name repeats in the 48 rows
   window.pywebview = { api: {
     get_matches: async () => ({ ok: true, summary: { played: 6, won: 4, drawn: 1, lost: 1, goals_for: 14, goals_against: 5, team_rating: 7.08, shots: 83, xg: 11.35, xga: 5.6, xa: 8.4, mlg: 3 },
       matches: [["2026-09-27", "La Liga", true, "Harbour City", 3, 0, 7.42, 2.61, 64, 18, 8], ["2026-09-20", null, false, "Eastgate United", 1, 2, 6.71, 1.12, 55, 11, 3],
@@ -57,7 +59,7 @@
              players: squad.slice(0, 14).map((r, i) => ({ player_id: r.id, name: r.name, position: r.positions[0], minutes: i < 11 ? 90 : 20,
                rating: i < 13 ? 6.4 + ((i * 7) % 15) / 10 : null, goals: i === 9 ? 2 : 0, assists: i === 7 ? 1 : 0, passes_completed: 40 + i, passes_attempted: 46 + i,
                came_on: i >= 11 ? 70 : null, went_off: null })) })) }),
-    get_state: async () => ({ ok: true, first_run: first, prefs: { floors: { consistency: 12, important_matches: 12, professionalism: 12, pressure: 10, injury_proneness_max: 10 }, growth_age: 24, colours: theme }, os: "Windows", settings: { provider: "gemini", base_url: "", model: "gemini-model", last_save_path: "C:/saves/northbridge.fm" }, has_key: false, key_insecure: false, save: { path: "C:/saves/northbridge.fm", club_name: "Northbridge FC", game_date: "2026-07-18" } }),
+    get_state: async () => ({ ok: true, first_run: first, prefs: { tours_seen: ["squad", "matches", "staff", "scouting", "nextmatch", "office", "backroom"], floors: { consistency: 12, important_matches: 12, professionalism: 12, pressure: 10, injury_proneness_max: 10 }, growth_age: 24, colours: theme }, os: "Windows", settings: { provider: "gemini", base_url: "", model: "gemini-model", last_save_path: "C:/saves/northbridge.fm" }, has_key: false, key_insecure: false, save: { path: "C:/saves/northbridge.fm", club_name: "Northbridge FC", game_date: "2026-07-18" } }),
     detect_saves: async () => ({ ok: true, dirs: ["C:\\Users\\you\\Documents\\Sports Interactive\\Football Manager 27\\games"], saves: [{ path: "a", name: "northbridge.fm", size: 1, modified: 1795240000 }, { path: "b", name: "backup.fm", size: 1, modified: 1795150000 }] }),
     get_squad: async () => ({ ok: true, club_name: "Northbridge FC", game_date: "2026-07-18", rows: squad, xi: squad.filter((r) => r.in_xi).map((r, i) => ({ slot: i, player_id: r.id, name: r.name, ip: r.xi_ip, oop: r.xi_oop, team_slot: r.team_slot, ip_role: "Box-to-Box Midfielder", ip_stars: [3.5, 3, 4, 2.5][i % 4], oop_role: "Central Midfielder", oop_stars: i === 3 ? null : [3, 3.5, 2.5][i % 3] })), xi_strength: { ip: 3.27, oop: 3.05, ip_known: 11, oop_known: 10, slots: 11 },
       boards: { "1": squad.filter((r) => r.in_xi).map((r, i) => ({ slot: i, player_id: i === 6 ? null : 900 + i, name: i === 6 ? null : ["Tom Reed", "Ivo Bauer", "Leo Cruz", "Sam Ortiz", "Jon Pike", "Ali Haddad", "", "Ben Moss", "Ray Kent", "Dan Faro", "Kim Lee"][i], ip: r.xi_ip, oop: r.xi_oop, ip_role: "Central Midfielder", ip_stars: [2.5, 3, 2, 2.5][i % 4], oop_role: "Central Midfielder", oop_stars: [2, 2.5, 3][i % 3] })), "2": [] },
@@ -118,7 +120,7 @@
       hidden: { consistency: 13, dirtiness: 6, important_matches: 12, injury_proneness: 8, versatility: 12, adaptability: 15, ambition: 14, loyalty: 12, pressure: 12, professionalism: 14, sportsmanship: 12, temperament: 14, controversy: 8 },
       position_ratings: { GK: 1, DR: 1, DC: 1, DL: 1, WBR: 1, WBL: 1, DM: 9, MR: 16, MC: 18, ML: 10, AMR: 18, AMC: 20, AML: 12, ST: 12 }, best_positions: ["AMC", "MC", "AMR", "MR"] }; },
     get_pool: async () => ({ ok: true, count: 12282, built_for: "2027-05-23", roles: { DR: ["Full-Back", "Inside Full-Back", "Wing-Back"], WBR: ["Wing-Back", "Advanced Wing-Back"], ST: ["Centre Forward", "Channel Forward"] } }),
-    search_pool: async (f, r, s, page) => ({ ok: true, total: 1501, page: page || 0, pages: 8, rows: Array.from({ length: 48 }, (_, i) => ({ ...pool[i % pool.length], id: 900 + i, name: `${pool[i % pool.length].name} ${i + 1}` })) }),
+    search_pool: async (f, r, s, page) => ({ ok: true, total: 1501, page: page || 0, pages: 8, rows: Array.from({ length: 48 }, (_, i) => ({ ...pool[i % pool.length], id: 900 + i, name: poolName(i) })) }),
     name_player: async () => ({ ok: true }),
     get_plan: async () => {
       const M = (id, name, age, squad, stars, extra = {}) => ({ player_id: id, name, age, squad, ca: 140, stars, projected: false, basis: null, tags: [], stats: null, ...extra });
@@ -137,6 +139,30 @@
           { starters: [], left: ["Hollis Lateral"], backup: F(dlb, 3.5, "own growth"), backup_gap: 0, gap: false, next: null, ready: null },
           { starters: [], left: ["Hollis Lateral"], backup: F(dlb, 3.5, "own growth"), backup_gap: 0, gap: false, next: null, ready: null }] },
       ] };
+    },
+    get_next_match: async () => {
+      const XI = (names) => names.map(([name, position], i) => ({ player_id: 700 + i, name, position, side: position.endsWith("L") ? "L" : position.endsWith("R") ? "R" : "C" }));
+      const R = (id, name, condition, sharpness, fatigue, load, status = "starts", minutes = null, instead = null) =>
+        ({ player_id: id, name, condition, sharpness, fatigue, load, status, minutes, replacement: instead && { player_id: 990 + id, name: instead } });
+      return { ok: true, read_at: "2026-10-01 20:15", ideas: { created_at: "2026-10-01", text: "**Stop their wide play**\n- Cross Engagement: Stop Crosses. They cross far more than most of their league.\n- Leonardo Rightfordshire's replacement: Mark Tighter on Casper Winghold.\n\n**Attack their left side**\n- Kaiwingston Wingsworthy: he is quicker than Edwin Slowe." },
+        matches: [
+          { date: "2026-10-03", opponent: "Harbour City", home: true, competition: "League", priority: 1, full: true, missing: [],
+            their_xi: { based_on: 7, guess_from_ability: false, shape: "3 FWD", xi: XI([["Milo Glovesby", "GK"], ["Otto Rightman", "DR"], ["Viktor Slabb", "DC"], ["Tobin Marsh", "DC"], ["Edwin Slowe", "DL"], ["Hal Midwinter", "DM"], ["Joss Carver", "MC"], ["Remy Oakes", "MC"], ["Casper Winghold", "AML"], ["Lars Dribbley", "AMR"], ["Bruno Target", "ST"]]) },
+            out: [{ player_id: 720, name: "Felix Crutchley" }],
+            style: [{ stat: "possession_percent", theirs: 47.2, league: 50, word: null }, { stat: "crosses_attempted", theirs: 24.6, league: 16.8, word: "crosses a lot" }, { stat: "shots_outside_box", theirs: 6.9, league: 4.7, word: "shoots from distance" },
+              { stat: "progressive_passes", theirs: 38.1, league: 41.5, word: null }, { stat: "final_third_passes", theirs: 58.4, league: 63.2, word: null }, { stat: "offsides", theirs: 0.9, league: 1.8, word: "rarely runs in behind" }],
+            danger: [{ player_id: 708, name: "Casper Winghold", position: "AML", side: "L", from_attributes: false }, { player_id: 710, name: "Bruno Target", position: "ST", side: "C", from_attributes: false }, { player_id: 706, name: "Joss Carver", position: "MC", side: "C", from_attributes: false }],
+            gaps: [{ their: "Edwin Slowe", our: "Kaiwingston Wingsworthy", attr: "pace", gap: 6 }, { their: "Viktor Slabb", our: "Gus Nine", attr: "acceleration", gap: 5 }, { their: "Otto Rightman", our: "Jay Flank", attr: "pace", gap: 4 }],
+            defending: { mistakes: 4, pressures_per_90: 14.2, players: [{ player_id: 702, name: "Viktor Slabb", yellow_cards: 4, mistakes: 2, fouls_per_90: 2.1 }, { player_id: 705, name: "Hal Midwinter", yellow_cards: 3, mistakes: 1, fouls_per_90: 1.8 }, { player_id: 704, name: "Edwin Slowe", yellow_cards: 2, mistakes: 1, fouls_per_90: 1.2 }] },
+            ours: { priority: 1, players: [R(1, "Sam Keeper", 98, 92, 80, 90), R(2, "Leonardo Rightfordshire", 84, 88, 350, 180, "rest", null, "Will Coverdale"), R(3, "Ari Stone", 97, 91, 210, 90), R(4, "Ben Wall", 96, 90, 190, 90), R(5, "Max Left", 95, 89, 240, 90),
+              R(8, "Piran Pivot", 96, 93, 260, 90), R(7, "Dan Anchor", 97, 87, 150, 90), R(6, "Nico Ten", 94, 95, 380, 270, "rest", 0, "Ollie Bench"), R(9, "Kaiwingston Wingsworthy", 95, 94, 330, 180, "starts", 75), R(10, "Jay Flank", 94, 92, 360, 195, "starts", 60), R(11, "Gus Nine", 93, 90, 455, 180, "rest", null, "Bram Reserve")] } },
+          { date: "2026-10-07", opponent: "Eastgate United", home: false, competition: "Cup", priority: 0, full: false, missing: [],
+            their_xi: { based_on: 7, guess_from_ability: false, shape: "2 FWD", xi: XI([["Pelle Handley", "GK"], ["Rory Flankwell", "DR"], ["Sven Boulder", "DC"], ["Amos Pillar", "DC"], ["Theo Overlap", "DL"], ["Gil Shields", "DM"], ["Marek Tempo", "MC"], ["Dario Vision", "AMC"], ["Ludo Byline", "ML"], ["Fynn Poacher", "ST"], ["Abel Tower", "ST"]]) },
+            out: [], style: [{ stat: "possession_percent", theirs: 58.3, league: 50, word: "keeps the ball" }, { stat: "crosses_attempted", theirs: 12.1, league: 16.8, word: "rarely crosses" }],
+            danger: [{ player_id: 709, name: "Fynn Poacher", position: "ST", side: "C", from_attributes: false }],
+            ours: { priority: 0, players: [R(1, "Sam Keeper", 98, 92, 80, 180), R(2, "Leonardo Rightfordshire", 84, 88, 350, 180), R(3, "Ari Stone", 97, 91, 210, 180), R(4, "Ben Wall", 96, 90, 190, 180), R(5, "Max Left", 95, 89, 240, 180),
+              R(8, "Piran Pivot", 96, 93, 260, 180), R(7, "Dan Anchor", 97, 87, 150, 180), R(6, "Nico Ten", 94, 95, 380, 270, "bench_late", null, "Ollie Bench"), R(9, "Kaiwingston Wingsworthy", 95, 94, 330, 255), R(10, "Jay Flank", 94, 92, 360, 255), R(11, "Gus Nine", 93, 90, 455, 180)] } },
+        ] };
     },
     get_office: async () => ({ ok: true, due: 2, bids_for_us: 2, our_bids: 1,
       promises: [
